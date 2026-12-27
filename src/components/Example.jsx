@@ -1,0 +1,42 @@
+import { useState } from 'react'
+import CodeEditor from './CodeEditor.jsx'
+import { runPython } from '../python/runner.js'
+
+export default function Example({ example, onWatch, language = 'python' }) {
+  const [code, setCode] = useState(example.code)
+  const [stdin, setStdin] = useState(example.stdin ?? '')
+  const [output, setOutput] = useState(null)
+  const [running, setRunning] = useState(false)
+
+  async function run() {
+    if (running) return
+    setRunning(true)
+    setOutput('Running...')
+    const result = await runPython(code, { stdin, language })
+    setOutput(result.output || '(no output)')
+    setRunning(false)
+  }
+
+  function reset() {
+    setCode(example.code)
+    setStdin(example.stdin ?? '')
+    setOutput(null)
+  }
+
+  return (
+    <section className="example">
+      <h3>{example.title}</h3>
+      <CodeEditor label={example.title} value={code} onChange={setCode} onRun={run} />
+      {example.stdin !== undefined && (
+        <label>
+          Input (try another value)
+          <textarea className="editor" rows="1" value={stdin} onChange={(event) => setStdin(event.target.value)} />
+        </label>
+      )}
+      <button className="primary" onClick={run} disabled={running}>▶ Run</button>
+      {language === 'python' && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
+      <button onClick={reset}>↺ Reset</button>
+      {output !== null && <pre className="screen">{output}</pre>}
+    </section>
+  )
+}

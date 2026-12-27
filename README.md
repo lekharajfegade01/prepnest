@@ -1,0 +1,13 @@
+# PrepNest
+
+Learn Python and SQL step by step and prepare for interviews.
+
+- Short lessons, everyday examples and practice tasks
+- Python and SQL that run in the browser
+- Step-by-step code simulation
+- Revision, mock interview and a "1 day before" plan
+
+## Run on your computer
+
+    npm install
+    npm run dev

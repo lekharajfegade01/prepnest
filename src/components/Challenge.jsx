@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import CodeEditor from './CodeEditor.jsx'
+import { runPython } from '../python/runner.js'
+
+const clean = (text) => text.split('\n').map((line) => line.trimEnd()).join('\n').trim()
+
+export default function Challenge({ challenge, passed, onPass, language }) {
+  const [code, setCode] = useState(challenge.starter)
+  const [message, setMessage] = useState(null)
+  const [checking, setChecking] = useState(false)
+
+  async function check() {
+    if (checking) return
+    setChecking(true)
+    setMessage({ text: 'Checking...' })
+    for (const test of challenge.tests) {
+      const options = { stdin: test.stdin, echo: false, language }
+      // For SQL, the right answer is whatever the solution returns.
+      const expected = language === 'sql' ? clean((await runPython(challenge.solution, options)).output) : test.expected
+      const { ok, output } = await runPython(code, options)
+      if (!ok || !code.trim() || clean(output) !== expected) {
+        const input = test.stdin ? `For input:\n${test.stdin}\n\n` : ''
+        setMessage({
+          good: false,
+          text: `Not yet.\n\n${input}Expected:\n${expected}\n\nYour output:\n${clean(output) || '(nothing)'}`,
+        })
+        setChecking(false)
+        return
+      }
+    }
+    setMessage({ good: true, text: 'Well done! Your answer is correct.' })
+    setChecking(false)
+    onPass()
+  }
+
+  return (
+    <div>
+      <h3>Practice task {passed && <span className="tick">✓ passed</span>}</h3>
+      <p className="task">{challenge.task}</p>
+      <CodeEditor label="Your answer" value={code} onChange={setCode} onRun={check} />
+      <button className="primary" onClick={check} disabled={checking}>Check my answer</button>
+      {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}
+      <details>
+        <summary>Need a hint?</summary>
+        <p>{challenge.hint}</p>
+      </details>
+      <details>
+        <summary>Show one solution</summary>
+        <pre className="code">{challenge.solution}</pre>
+      </details>
+    </div>
+  )
+}
