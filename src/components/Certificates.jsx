@@ -30,6 +30,7 @@ export default function Certificates({ name, isDone }) {
         const list = topics.filter((topic) => topic.track === track)
         const left = list.filter((topic) => !isDone(topic.id)).length
         const exam = exams[track] ?? {}
+        const unlocked = exam.passed && user
         return (
           <div key={track} className="card">
             <strong>{trackNames[track]}</strong>
@@ -54,10 +55,23 @@ export default function Certificates({ name, isDone }) {
             ) : (
               <Exam track={track} exam={exam} update={update(track)} />
             )}
+            {!unlocked && !exam.paper && <Locked name={name.trim()} track={track} count={list.length} />}
           </div>
         )
       })}
     </>
+  )
+}
+
+// Shows what the learner is working towards.
+function Locked({ name, track, count }) {
+  const canvas = drawCertificate({ name: name || 'Your Name', course: COURSES[track], count, date: 'Your pass date', sample: true })
+  return (
+    <figure className="locked">
+      <img className="certificate" src={canvas.toDataURL('image/png')} alt={`Locked sample of the ${COURSES[track]} certificate`} />
+      <span aria-hidden="true">🔒</span>
+      <figcaption>Sample. Pass the test to unlock yours.</figcaption>
+    </figure>
   )
 }
 

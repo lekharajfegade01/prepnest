@@ -164,3 +164,7 @@ button:active:not(:disabled) { transform: scale(.96); }
 
 .exam { display: flex; flex-direction: column; gap: 10px; }
 .exam fieldset button.chosen { outline: 3px solid #2563eb; font-weight: 700; }
+.locked { position: relative; margin: 0; max-width: 460px; }
+.locked img { display: block; filter: grayscale(0.7); opacity: 0.85; }
+.locked > span { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 56px; }
+.locked figcaption { font-size: 0.85rem; opacity: 0.75; }

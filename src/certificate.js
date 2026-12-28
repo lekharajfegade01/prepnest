@@ -8,7 +8,8 @@ const GREY = '#64748b'
 const BLUE = '#1d4ed8'
 const GOLD = '#b8860b'
 
-export function drawCertificate({ name, course, count, date }) {
+// `sample` marks the picture shown while the certificate is still locked.
+export function drawCertificate({ name, course, count, date, sample = false }) {
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
@@ -36,7 +37,21 @@ export function drawCertificate({ name, course, count, date }) {
   signature(c, 370, date, 'Date')
   signature(c, W - 370, 'Lekharaj Fegade', 'Creator of PrepNest')
   text(c, 'A self-study completion certificate from PrepNest. Not an accredited qualification.', H - 82, `22px ${SANS}`, GREY)
+  if (sample) watermark(c)
   return canvas
+}
+
+function watermark(c) {
+  c.save()
+  c.translate(W / 2, H / 2)
+  c.rotate(-Math.PI / 7)
+  c.globalAlpha = 0.16
+  c.font = `bold 330px ${SANS}`
+  c.fillStyle = INK
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText('SAMPLE', 0, 0)
+  c.restore()
 }
 
 function text(c, value, y, font, color, maxWidth = 1400, x = W / 2) {
