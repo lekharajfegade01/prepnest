@@ -126,7 +126,7 @@ export default function App() {
           <small className="author">Created by Lekharaj Fegade</small>
         </strong>
         <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
-        <label className="theme" title="Theme: Auto, Light or Dark">
+        <label className="theme" title="Theme: Auto, Time, Light or Dark">
           <span aria-hidden="true">{THEMES.find(([id]) => id === theme)?.[1].split(' ')[0]}</span>
           <select aria-label="Theme" value={theme} onChange={(event) => setTheme(event.target.value)}>
             {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
