@@ -7,6 +7,8 @@ import shortcuts from '../src/topics/shortcuts.js'
 import sqlShortcuts from '../src/topics/sql-shortcuts.js'
 import dbShortcuts from '../src/topics/db-shortcuts.js'
 
+import { coding, project } from '../src/exam/questions.js'
+
 const cwd = mkdtempSync(join(tmpdir(), 'lessons-'))
 const run = (code, stdin = '', quiet = true) =>
   execFileSync('python3', ['-c', (quiet ? 'import builtins\n_i = builtins.input\nbuiltins.input = lambda p="": _i()\n' : '') + code], {
@@ -46,5 +48,19 @@ for (const topic of topics) {
 }
 for (const { items } of [...shortcuts, ...dbShortcuts]) for (const item of items) run(item.code)
 for (const { items } of sqlShortcuts) for (const item of items) runSql(item.code)
+const exam = [...coding.python, ...coding.db, project]
+for (const question of exam) {
+  for (const stdin of question.inputs) {
+    const expected = run(question.solution, stdin)
+    let starter = ''
+    try { starter = run(question.starter || 'pass', stdin) } catch {}
+    if (!expected || starter === expected) {
+      failures++
+      console.log('FAIL exam', question.id, stdin)
+    }
+  }
+}
+for (const question of coding.sql) if (!runSql(question.solution).trim()) failures++
+console.log(`${exam.length + coding.sql.length} test questions checked`)
 console.log(`${topics.length} topics checked, ${failures} failures`)
 process.exit(failures ? 1 : 0)

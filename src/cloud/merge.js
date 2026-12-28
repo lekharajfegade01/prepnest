@@ -17,6 +17,7 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 
 export function same(a, b) {
   if (a === b) return true
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => same(item, b[i]))
   if (!isObject(a) || !isObject(b)) return false
   const keys = Object.keys(a)
   return keys.length === Object.keys(b).length && keys.every((key) => key in b && same(a[key], b[key]))

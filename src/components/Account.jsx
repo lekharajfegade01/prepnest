@@ -24,9 +24,9 @@ export default function Account() {
           </>
         ) : (
           <>
-            <span>Sign in to keep the same progress on your phone and computer. You can use PrepNest without signing in.</span>
+            <span>Sign in to keep the same progress on your phone and computer. Learning and practice work without signing in. The final test and certificates need it.</span>
             <button className="primary" disabled={!ready} onClick={signIn}>Sign in with Google</button>
-            <small>Only your name, progress and streak are saved online.</small>
+            <small>Your name, progress, streak and test answers are saved online.</small>
           </>
         )}
         {error && <span role="alert">{error}</span>}

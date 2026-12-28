@@ -8,7 +8,8 @@ const LINK = 'py-account'
 const CHECK_EVERY = 5000
 const WAIT_AFTER_ERROR = 30000
 
-let state = { ready: false, user: null, status: '', error: '' }
+// checked = the account's saved data has been looked at since signing in.
+let state = { ready: false, user: null, checked: false, status: '', error: '' }
 const listeners = new Set()
 function set(changes) {
   state = { ...state, ...changes }
@@ -49,7 +50,7 @@ export function loadCloud() {
 }
 
 async function userChanged(user) {
-  set({ ready: true, user, status: '' })
+  set({ ready: true, user, checked: false, status: '' })
   if (!user) return
   const link = read(LINK)
   if (link && link.uid !== user.uid) {
@@ -91,10 +92,10 @@ export function sync() {
       if (!same(remote, merged)) await firebase.save(user.uid, merged)
       localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, data: merged, named: true }))
       failedAt = 0
-      set({ status: 'saved', error: '' })
+      set({ checked: true, status: 'saved', error: '' })
     } catch {
       failedAt = Date.now()
-      set({ status: 'waiting' })
+      set({ checked: true, status: 'waiting' })
     } finally {
       running = null
     }

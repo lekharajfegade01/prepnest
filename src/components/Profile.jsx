@@ -4,6 +4,7 @@ import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
 import Daily from './Daily.jsx'
 import Account from './Account.jsx'
+import Certificates from './Certificates.jsx'
 import { SAVED } from '../cloud/data.js'
 
 export default function Profile({ isDone }) {
@@ -58,6 +59,8 @@ export default function Profile({ isDone }) {
           </div>
         )
       })}
+
+      <Certificates name={name} isDone={isDone} />
 
       <h2>📲 Install as an app</h2>
       <div className="card">
