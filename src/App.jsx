@@ -16,6 +16,7 @@ import { leftToOpen, topics } from './languages/topics.js'
 import { projectDone, topicsBefore } from './projects.js'
 import { getLanguage, languages } from './languages/index.js'
 import { useStored } from './useStored.js'
+import { THEMES, useTheme } from './theme.js'
 import { streakOf, useActivity } from './activity.js'
 import { useCloudSync } from './cloud/account.js'
 
@@ -31,6 +32,7 @@ const START_CODE = Object.fromEntries(languages.map((language) => [language.id, 
 
 export default function App() {
   useCloudSync()
+  const [theme, setTheme] = useTheme()
   const [progress, setProgress] = useStored('py-progress', {})
   // Languages are separate: every page shows only the chosen one.
   const [chosen, setLanguage] = useStored('py-language', 'python')
@@ -124,6 +126,12 @@ export default function App() {
           <small className="author">Created by Lekharaj Fegade</small>
         </strong>
         <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
+        <label className="theme" title="Theme: Auto, Light or Dark">
+          <span aria-hidden="true">{THEMES.find(([id]) => id === theme)?.[1].split(' ')[0]}</span>
+          <select aria-label="Theme" value={theme} onChange={(event) => setTheme(event.target.value)}>
+            {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
         <div className="tracks">
           <div className="languages">
             {languages.filter((item) => !item.parent).map(({ id, icon, name }) => (

@@ -16,6 +16,7 @@ Free. Nothing to install: it opens in your browser, on a computer or a phone.
 - 🎤 Prepare with revision, mock interview and a "1 day before" plan
 - 🏆 Pass a final test and get a certificate
 - 👤 Sign in with Google (optional) to keep your progress on all your devices
+- 🌙 Light or dark theme, or follow your device
 - 📲 Add it to your home screen and use it like an app (see 👤 Me)
 
 ## How to start

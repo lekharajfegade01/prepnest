@@ -8,6 +8,15 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // Set the theme before the page is drawn, so a dark page does not flash white. See src/theme.js.
+      ;(function () {
+        var choice = 'auto'
+        try { choice = JSON.parse(localStorage.getItem('py-theme')) || 'auto' } catch (error) {}
+        var dark = choice === 'dark' || (choice === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
     <title>PrepNest: Python &amp; SQL Interview Prep</title>
   </head>
   <body>
