@@ -293,3 +293,9 @@ details.card summary { cursor: pointer; font-weight: 600; }
   .topbar .pages .icon { display: none; }
   .topbar .pages button, .topbar .languages button, .topbar .code-button { font-size: 13px; padding-left: 5px; padding-right: 5px; }
 }
+
+/* Google profile photo */
+.avatar { width: 1.3em; height: 1.3em; border-radius: 50%; object-fit: cover; vertical-align: -.3em; }
+@media (max-width: 760px) {
+  .pages .avatar { width: 24px; height: 24px; margin: 2px 0; }
+}

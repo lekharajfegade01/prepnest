@@ -4,6 +4,7 @@ import { projectDone } from '../projects.js'
 import { getLanguage, languages } from '../languages/index.js'
 import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
+import Avatar from './Avatar.jsx'
 import Daily from './Daily.jsx'
 import NameBox from './NameBox.jsx'
 import { streakOf, useActivity } from '../activity.js'
@@ -54,7 +55,7 @@ export default function Profile({ isDone, language, tab, setTab }) {
 
   return (
     <div className="profile">
-      <h1>👤 {name ? `Hi, ${name}!` : 'My profile'}</h1>
+      <h1><Avatar /> {name ? `Hi, ${name}!` : 'My profile'}</h1>
       <nav className="tabs profile-tabs">
         {TABS.map(([id, icon, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} aria-pressed={tab === id} onClick={() => setTab(id)}>

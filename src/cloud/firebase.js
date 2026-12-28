@@ -16,7 +16,7 @@ const auth = getAuth(app)
 const db = getFirestore(app)
 
 export const watchUser = (callback) =>
-  onAuthStateChanged(auth, (user) => callback(user && { uid: user.uid, name: user.displayName, email: user.email }))
+  onAuthStateChanged(auth, (user) => callback(user && { uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL }))
 
 export const login = () => signInWithPopup(auth, new GoogleAuthProvider())
 export const logout = () => signOut(auth)

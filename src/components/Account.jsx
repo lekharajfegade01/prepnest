@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { deleteAccount, loadCloud, signIn, signOut, useAccount } from '../cloud/account.js'
+import Avatar from './Avatar.jsx'
 
 const STATUS = {
   saving: '⏳ Saving…',
@@ -18,7 +19,7 @@ export default function Account() {
       <div className="card">
         {user ? (
           <>
-            <span>Signed in as <strong>{user.name || user.email}</strong> ({user.email})</span>
+            <span><Avatar /> Signed in as <strong>{user.name || user.email}</strong> ({user.email})</span>
             <span role="status">{STATUS[status]}</span>
             <button onClick={signOut}>Sign out</button>
             {asking ? (
@@ -41,7 +42,7 @@ export default function Account() {
         <details>
           <summary>🔒 Privacy: what is saved</summary>
           <p>Without signing in, your progress stays in this browser.</p>
-          <p>If you sign in, your Google name and email, progress, streak, test answers and certificate name are stored in Google Firebase. They are used to keep your progress and make your certificate. Other learners cannot open them. The site owner can see them.</p>
+          <p>If you sign in, your Google name, email and photo, progress, streak, test answers and certificate name are stored in Google Firebase. They are used to keep your progress and make your certificate. Other learners cannot open them. The site owner can see them.</p>
           <p>Use "Delete my data" at any time to remove them.</p>
         </details>
       </div>

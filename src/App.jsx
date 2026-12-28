@@ -9,6 +9,7 @@ import Shortcuts from './components/Shortcuts.jsx'
 import Revision from './components/Revision.jsx'
 import LastDay from './components/LastDay.jsx'
 import Profile from './components/Profile.jsx'
+import Avatar from './components/Avatar.jsx'
 import Practice from './components/Practice.jsx'
 import LockedSection from './components/LockedSection.jsx'
 import ProjectGuide from './components/ProjectGuide.jsx'
@@ -173,7 +174,7 @@ export default function App() {
               className={page === id ? 'active' : ''}
               onClick={() => open(language, id)}
             >
-              <span className="icon">{icon}</span> <span>{name}</span>
+              {id === 'profile' ? <Avatar className="icon" /> : <span className="icon">{icon}</span>} <span>{name}</span>
             </button>
           ))}
         </div>
