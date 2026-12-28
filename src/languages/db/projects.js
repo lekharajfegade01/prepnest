@@ -140,7 +140,17 @@ const bank = {
   id: 'bank-account',
   title: 'Bank account system',
   level: 'Medium',
-  goal: 'A small bank that keeps money safe in a database: deposit, withdraw, transfer and history. You use Python and SQL together, safe queries and transactions.',
+  question: "A small bank keeps its money records in a database. Write a program to deposit, withdraw, send money and check a balance. Asha starts with 1000 and Ravi with 500.",
+  must: [
+    "Keep asking: deposit, withdraw, transfer, balance, history or quit.",
+    "Ask for the name, and the amount when it is needed.",
+    "Never let a balance go below zero. Print \"Not enough money\" instead.",
+    "A transfer must move the money fully or not at all. Print \"Transfer done\" or \"Transfer failed\".",
+    "For a name that does not exist, print \"No account called\" and the name.",
+    "\"history\" shows what happened. \"quit\" prints Bye.",
+  ],
+  skills: "Python with SQL, safe queries and transactions",
+  sample: "deposit, withdraw, transfer, balance, history or quit: deposit\nName: Asha\nAmount: 50\ndeposit, withdraw, transfer, balance, history or quit: balance\nName: Asha\nAsha: 1050\ndeposit, withdraw, transfer, balance, history or quit: withdraw\nName: Ravi\nAmount: 5000\nNot enough money\ndeposit, withdraw, transfer, balance, history or quit: transfer\nName: Asha\nSend to: Ravi\nAmount: 100\nTransfer done\ndeposit, withdraw, transfer, balance, history or quit: balance\nName: Ravi\nRavi: 600\ndeposit, withdraw, transfer, balance, history or quit: quit\nBye",
   file: 'bank.py',
   starter: 'import sqlite3\n\ndb = sqlite3.connect(":memory:")\n',
   steps: [

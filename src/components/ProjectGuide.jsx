@@ -14,59 +14,51 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
-// One project: what you will build, then small steps with hints and the code.
+// One project: the question first, then small questions with hints and the code.
 export default function ProjectGuide({ project, language, left, saved, onSave }) {
   const { steps, computerOnly } = project
   const done = saved.done ?? {}
   const count = steps.filter((_, i) => done[i]).length
   const [at, setAt] = useState(() => Math.max(0, steps.findIndex((_, i) => !done[i])))
   const [tab, setTab] = useState(0)
-  const [preview, setPreview] = useState(null)
   const code = saved.code ?? project.starter
   const finished = project.demo ?? steps.at(-1).code
 
-  async function showPreview() {
-    setPreview('Running...')
-    const { output } = await runCode(finished, { stdin: steps.at(-1).stdin, language })
-    setPreview(output || '(no output)')
-  }
-
   const pass = () => onSave({ done: { ...done, [at]: true } })
 
+  // Coding projects ask small questions. A computer project has steps to follow.
+  const word = computerOnly ? 'Step' : 'Question'
   const stepButtons = (
-    <nav className="tabs" aria-label="Steps">
+    <nav className="tabs" aria-label={`${word}s`}>
       {steps.map((step, i) => (
         <button key={step.title} className={at === i ? 'active' : ''} title={step.title} onClick={() => setAt(i)}>
-          {done[i] ? '✓' : ''} Step {i + 1}
+          {done[i] ? '✓' : ''} {computerOnly ? `Step ${i + 1}` : `Q${i + 1}`}
         </button>
       ))}
     </nav>
   )
-  const nextButton = done[at] && at < steps.length - 1 && <button className="primary" onClick={() => setAt(at + 1)}>Next step →</button>
+  const nextButton = done[at] && at < steps.length - 1 && <button className="primary" onClick={() => setAt(at + 1)}>Next {word.toLowerCase()} →</button>
   const cheer = count === steps.length && <p className="message right">🎉 You finished this project.</p>
 
   return (
     <article>
       <p className="stage">🛠️ Project</p>
       <h1>{project.title} <span className={`level ${project.level}`}>{project.level}</span></h1>
-      <p>{project.goal}</p>
 
       <section className="example">
-        <h3>What you will build</h3>
-        {computerOnly ? (
-          <pre className="screen">{project.sample}</pre>
-        ) : (
-          <>
-            <button onClick={showPreview}>▶ Show me the finished program</button>
-            {preview !== null && <pre className="screen">{preview}</pre>}
-          </>
-        )}
+        <h2>📋 The question</h2>
+        <p>{project.question}</p>
+        <strong>{language === 'sql' ? 'Answer these:' : computerOnly ? 'It must have:' : 'Your program must:'}</strong>
+        <ol>{project.must.map((line) => <li key={line}>{line}</li>)}</ol>
+        <h3>{language === 'sql' ? 'The answers should look like this' : 'Example of the finished program'}</h3>
+        <pre className="screen sample">{project.sample}</pre>
+        <p><small>You will use: {project.skills}.</small></p>
       </section>
 
       {left > 0 ? (
         <>
           <p className="analogy">🔒 Finish {left} more {left === 1 ? 'topic' : 'topics'} to open this project.</p>
-          <h3>The steps</h3>
+          <h3>{word}s you will solve</h3>
           <ol>{steps.map((step) => <li key={step.title}>{step.title}</li>)}</ol>
         </>
       ) : computerOnly ? (
@@ -76,7 +68,7 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
           <OnComputer guide={project.computer} />
           <h2>Build it ({count} of {steps.length} done)</h2>
           {stepButtons}
-          <h3>{steps[at].title}</h3>
+          <h3>Step {at + 1}: {steps[at].title}</h3>
           <p className="task">{steps[at].task}</p>
           {steps[at].files.map(([name, text]) => (
             <section key={name} className="example">
@@ -109,10 +101,13 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
 
           {/* Hidden, not removed, so the step you were on stays. */}
           <div hidden={tab !== 0}>
-            <p>{count} of {steps.length} steps done. Your code is saved as you type.</p>
+            <h2>Solve it in small questions</h2>
+            <p>{count} of {steps.length} done. Your code is saved as you type.</p>
             {stepButtons}
             <Step
               key={at}
+              number={at + 1}
+              total={steps.length}
               step={steps[at]}
               passed={done[at]}
               language={language}
@@ -140,7 +135,7 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
   )
 }
 
-function Step({ step, passed, language, code, starter, onCode, onPass }) {
+function Step({ number, total, step, passed, language, code, starter, onCode, onPass }) {
   const [stdin, setStdin] = useState(step.stdin ?? '')
   const [output, setOutput] = useState(null)
   const [message, setMessage] = useState(null)
@@ -164,7 +159,7 @@ function Step({ step, passed, language, code, starter, onCode, onPass }) {
     logActivity('task', `${step.title}\n${code}`, `Checked project step: ${step.title}`)
     const result = await runCode(code, { stdin: step.stdin, echo: false, language })
     if (result.ok && outputHas(result.output, step.expect)) {
-      setMessage({ good: true, text: 'Well done! This step works.' })
+      setMessage({ good: true, text: 'Well done! Your answer is right.' })
       onPass()
     } else {
       const input = step.stdin ? `The check typed this input:\n${step.stdin}\n\n` : ''
@@ -178,7 +173,7 @@ function Step({ step, passed, language, code, starter, onCode, onPass }) {
 
   return (
     <section>
-      <h3>{step.title} {passed && <span className="tick">✓ done</span>}</h3>
+      <h3>Question {number} of {total}: {step.title} {passed && <span className="tick">✓ done</span>}</h3>
       <p className="task">{step.task}</p>
       <p>Your output must contain:</p>
       <pre className="screen">{step.expect}</pre>
@@ -194,13 +189,13 @@ function Step({ step, passed, language, code, starter, onCode, onPass }) {
         </label>
       )}
       <button className="primary" onClick={run} disabled={busy}>▶ Run</button>
-      <button className="primary" onClick={check} disabled={busy}>Check this step</button>
+      <button className="primary" onClick={check} disabled={busy}>Check my answer</button>
       <button onClick={() => window.confirm('Delete your code for this project and start again?') && onCode(starter)}>↺ Start again</button>
       <CodeActions code={code} stdin={stdin} />
       {output !== null && <pre className="screen">{output}</pre>}
       {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}
       <details>
-        <summary>Show code for this step</summary>
+        <summary>Show the answer</summary>
         <pre className="code">{step.code}</pre>
         <CodeActions code={step.code} stdin={step.stdin} />
       </details>

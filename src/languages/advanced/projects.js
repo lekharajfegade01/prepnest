@@ -114,7 +114,15 @@ const logs = {
   title: 'Log analyser',
   level: 'Medium',
   after: 'Stage 3: Clean, safe code',
-  goal: 'Read the log lines of a website and report what went wrong. You use dataclasses, custom errors, generators, Counter, defaultdict and decorators.',
+  question: "A website writes a line each time something happens: the time, the user, the level (INFO, WARNING or ERROR) and a message. Some lines are broken. Write a program that reports what happened. The lines are already in the editor, in a list called LOGS.",
+  must: [
+    "For each broken line, print \"Skipped: \" and the line, then carry on.",
+    "Print how many good lines were read, like Parsed: 5.",
+    "Under === Levels ===, print how many lines each level has, most first.",
+    "Under === Errors ===, print each user with their error messages, joined by a comma.",
+  ],
+  skills: "dataclasses, custom errors, generators, Counter, defaultdict and decorators",
+  sample: "Skipped: bad line\nParsed: 5\n=== Levels ===\nINFO: 2\nERROR: 2\nWARNING: 1\n=== Errors ===\nravi: payment failed, timeout",
   file: 'log_analyser.py',
   starter: '# Log analyser\n\nLOGS = [\n    "09:00 asha INFO login",\n    "09:05 ravi ERROR payment failed",\n    "09:07 asha WARNING slow page",\n    "09:09 ravi ERROR timeout",\n    "09:12 neha INFO login",\n    "bad line",\n]\n',
   steps: [
@@ -350,7 +358,15 @@ const todo = {
   title: 'To-do web app',
   level: 'Hard',
   computerOnly: true, // a web server cannot run inside the browser
-  goal: 'A real web app: a page where you add and finish tasks, a FastAPI backend, a database, tests and Docker. This is one to show in interviews.',
+  question: "Build your own to-do list website: you can add a task, mark it done and delete it. The tasks must still be there after the app restarts.",
+  must: [
+    "A web page with a box to type a task and an Add button.",
+    "Done and Delete buttons for each task.",
+    "A FastAPI backend that saves the tasks in a database.",
+    "Tests that check it works.",
+    "A Docker image, so it runs the same on any computer.",
+  ],
+  skills: "FastAPI, a database, HTML, tests and Docker",
   sample: 'In the browser at http://127.0.0.1:8000\n\nTo-do\n[ What to do?      ] [Add]\n  Learn FastAPI        [Done] [Delete]\n  Write tests          [Done] [Delete]',
   steps: [
     {

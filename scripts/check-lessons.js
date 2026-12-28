@@ -65,7 +65,9 @@ for (const language of languages) {
 
   for (const project of language.projects ?? []) {
     if (project.after && !topics.some((topic) => topic.track === language.id && topic.stage === project.after)) fail(project.id, 'has no stage called', project.after)
+    for (const key of ['question', 'must', 'skills', 'sample']) if (!project[key]?.length) fail(project.id, 'has no', key)
     if (project.computerOnly) continue
+    if (!outputHas(project.sample ?? '', project.steps.at(-1).expect)) fail(project.id, 'sample does not show what the last step expects')
     const output = (code, stdin) => {
       try { return run(code, stdin) } catch (error) { return 'ERROR ' + error.message }
     }

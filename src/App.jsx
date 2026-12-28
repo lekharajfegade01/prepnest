@@ -10,6 +10,7 @@ import Revision from './components/Revision.jsx'
 import LastDay from './components/LastDay.jsx'
 import Profile from './components/Profile.jsx'
 import Avatar from './components/Avatar.jsx'
+import SubjectPicker from './components/SubjectPicker.jsx'
 import Practice from './components/Practice.jsx'
 import LockedSection from './components/LockedSection.jsx'
 import ProjectGuide from './components/ProjectGuide.jsx'
@@ -41,8 +42,6 @@ export default function App() {
   const [page, setPage] = useStored('py-view', 'learn')
   const [current, setCurrent] = useStored('py-topic', {})
   const [unlockAll, setUnlockAll] = useStored('py-unlock', false)
-  // Which of a language's sections (Core or Advanced) was used last.
-  const [lastSection, setLastSection] = useStored('py-section', {})
   const [projectWork, setProjectWork] = useStored('py-projects', {})
   const [codes, setCodes] = useState(START_CODE)
   const [stdin, setStdin] = useState('')
@@ -61,8 +60,6 @@ export default function App() {
   const index = Math.max(0, list.findIndex((topic) => topic.id === current[language]))
   const topic = list[index]
   const isDone = (id) => Boolean(progress[id]?.quiz && (progress[id]?.task || !topics.find((t) => t.id === id).challenge))
-  const group = getLanguage(language).parent ?? language
-  const sections = languages.filter((item) => item.id === group || item.parent === group)
   const left = leftToOpen(language, isDone)
   const locked = left > 0 && page !== 'profile'
   const fullPage = page !== 'learn' || locked
@@ -71,16 +68,6 @@ export default function App() {
   const project = projects.find((item) => `project:${item.id}` === current[language])
   const projectLeft = (item) => topicsBefore(item, list).filter((t) => !isDone(t.id)).length
   const projectOpen = (item) => unlockAll || projectLeft(item) === 0
-
-  useEffect(() => {
-    if (!left) setLastSection((old) => (old[group] === language ? old : { ...old, [group]: language }))
-  }, [group, language, left])
-
-  // The big button of a language goes back to the section used last, if it is open.
-  function lastOf(id) {
-    const last = lastSection[id] ?? id
-    return leftToOpen(last, isDone) ? id : last
-  }
 
   function continueBefore() {
     const before = getLanguage(language).requires
@@ -123,6 +110,12 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
+  // Changing the subject inside the topic list keeps the list open.
+  function switchInList(id) {
+    open(id, page)
+    if (!leftToOpen(id, isDone)) setShowTopics(true)
+  }
+
   function toggleTerminal() {
     setShowTerminal(!showTerminal)
     setFullTerminal(false)
@@ -132,9 +125,14 @@ export default function App() {
     <>
       <nav className="topbar">
         <strong>
-          PrepNest<span className="long-name">: Python &amp; SQL Interview Prep</span>
+          PrepNest
           <small className="author">Created by Lekharaj Fegade</small>
         </strong>
+        {/* The profile page covers every language, so it has no language list.
+            On phones the Learn page has it inside the topic list instead. */}
+        {page !== 'profile' && (
+          <SubjectPicker className={fullPage ? '' : 'in-list'} value={language} isDone={isDone} onChange={(id) => open(id, page)} />
+        )}
         <button className="streak" title="Days in a row" onClick={() => { setProfileTab('daily'); open(language, 'profile') }}>🔥 {streak}</button>
         {page !== 'profile' && (
           <button className={`code-button ${terminalOpen ? 'active' : ''}`} aria-pressed={terminalOpen} aria-controls="terminal" onClick={toggleTerminal}>⌨️ Try code</button>
@@ -145,33 +143,11 @@ export default function App() {
             {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        {/* The profile page covers every language, so it has no language switch. */}
-        {page !== 'profile' && (
-          <div className="tracks">
-            <div className="languages">
-              {languages.filter((item) => !item.parent).map(({ id, icon, name }) => (
-                <button key={id} className={group === id ? 'active' : ''} onClick={() => open(lastOf(id), page)}>{icon} {name}</button>
-              ))}
-            </div>
-            {sections.length > 1 && (
-              <div className="sections">
-                {sections.map(({ id, icon, short }) => {
-                  const closed = leftToOpen(id, isDone) > 0
-                  return (
-                    <button key={id} className={`${language === id ? 'active' : ''} ${closed ? 'closed' : ''}`} onClick={() => open(id, page)}>
-                      {id === group ? 'Core' : `${closed ? '🔒' : icon} ${short}`}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )}
         <div className="pages">
           {PAGES.map(([id, icon, name]) => (
             <button
               key={id}
-              className={page === id ? 'active' : ''}
+              className={`${page === id ? 'active' : ''} ${id === 'profile' ? 'profile-button' : ''}`}
               onClick={() => open(language, id)}
             >
               {id === 'profile' ? <Avatar className="icon" /> : <span className="icon">{icon}</span>} <span>{name}</span>
@@ -183,9 +159,13 @@ export default function App() {
         style={{ '--terminal': `${terminalWidth}px` }}
       >
         {!fullPage && (
-          <button className="phone-only topics-toggle" onClick={() => setShowTopics(!showTopics)}>
-            {showTopics ? '✕ Close topics' : `☰ Topics: ${project ? project.title : topic.title}`}
+          <button className="phone-only topics-toggle" onClick={() => setShowTopics(true)}>
+            ☰ {getLanguage(language).icon} {getLanguage(language).name}: {project ? project.title : topic.title}
           </button>
+        )}
+        {/* Tapping outside the topic list closes it. */}
+        {!fullPage && showTopics && (
+          <button className="phone-only topics-backdrop" aria-label="Close topics" onClick={() => setShowTopics(false)} />
         )}
         {!fullPage && (
           <Sidebar
@@ -196,6 +176,8 @@ export default function App() {
             isDone={isDone}
             isOpen={isOpen}
             onSelect={select}
+            onClose={() => setShowTopics(false)}
+            picker={<SubjectPicker value={language} isDone={isDone} onChange={switchInList} />}
             unlockAll={unlockAll}
             setUnlockAll={setUnlockAll}
           />

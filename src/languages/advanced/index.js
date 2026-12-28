@@ -13,10 +13,8 @@ import { coding } from './exam.js'
 export default {
   id: 'advanced', // saved progress uses this, so never change it
   name: 'Advanced Python',
-  short: 'Advanced', // the label of its small switch
   icon: '🚀',
   engine: 'python',
-  parent: 'python', // shown under the Python button, not as a button of its own
   requires: 'python', // locked until every topic of this section is done
   startCode: 'from collections import Counter\nprint(Counter("advanced").most_common(3))',
 

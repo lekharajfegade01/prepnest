@@ -67,7 +67,17 @@ const shop = {
   id: 'online-shop',
   title: 'Online shop database',
   level: 'Medium',
-  goal: 'Design the database of a small shop and answer the questions its owner would ask. You use CREATE, INSERT, JOIN, GROUP BY and LEFT JOIN.',
+  question: "The owner of a small shop wants to store products, customers and orders, and ask questions about them. Create the tables, then write one query for each question.",
+  must: [
+    "What are the products and their prices, cheapest first?",
+    "Which customers are from Pune?",
+    "For each order, who bought what, and how many?",
+    "How much money did each customer spend, biggest first?",
+    "Which product sold the most pieces?",
+    "Which customers have not ordered anything?",
+  ],
+  skills: "CREATE, INSERT, JOIN, GROUP BY and LEFT JOIN",
+  sample: "name | price\n-----+------\nPen  | 10\nBook | 250\nBag  | 900\n\nname\n----\nAsha\nNeha\n\nname | name | quantity\n-----+------+---------\nAsha | Pen  | 5\nAsha | Book | 1\nRavi | Bag  | 1\nRavi | Pen  | 2\n\nname | total\n-----+------\nRavi | 920\nAsha | 300\n\nname | sold\n-----+-----\nPen  | 7\n\nname\n----\nNeha",
   file: 'shop.sql',
   starter: '-- Online shop\n',
   demo: orders + '\n' + Object.values(QUERIES).join('\n'), // the finished file

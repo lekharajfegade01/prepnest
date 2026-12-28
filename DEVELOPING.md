@@ -23,26 +23,25 @@ Running code: `engine: 'python'` or `'sql'` works already. A language the browse
 
 "Watch step by step" works for Python only.
 
-## A section under another button
+## A section that opens later
 
-`advanced/` sits under the Python button instead of having its own. Its `index.js` says so:
+`advanced/` is one more entry in the list at the top. Its `index.js` says so:
 
-- `parent: 'python'` shows a small "Core | Advanced" switch under the main buttons.
 - `requires: 'python'` keeps it locked until every topic of that section is done. "Unlock all topics" does not open it.
-- `short` is the label on the switch.
 
 ## Projects
 
 Projects are practice only and are not needed for certificates. Each section keeps them in its `projects.js`:
 
-- `id` (never change it, saved code uses it), `title`, `level`, `goal`, `file` (download name), `starter`
+- `id` (never change it, saved code uses it), `title`, `level`, `file` (download name), `starter`
+- The question shown first: `question`, `must` (a list of what it has to do), `skills` and `sample` (an example of the result).
 - `after`: the stage name that must be finished first. Without it, every topic of the section must be done.
-- `steps`: `title`, `task`, `hint`, `expect`, `code` and, for programs that use `input()`, `stdin`. "Check this step" passes when the `expect` lines appear in the output in that order.
+- `steps`: `title`, `task`, `hint`, `expect`, `code` and, for programs that use `input()`, `stdin`. "Check my answer" passes when the `expect` lines appear in the output in that order.
 - `computer`: the "On your computer" steps (see `computer.js`).
 - `demo` (optional): the finished program, if it is not the last step's code.
-- `computerOnly`: for what cannot run in the browser. Then give `sample` (what it looks like) and, in each step, `files` as `[name, text]` and optionally `run`.
+- `computerOnly`: for what cannot run in the browser. Then give, in each step, `files` as `[name, text]` and optionally `run`.
 
-`npm run check-lessons` checks that each step's code passes and that the code before it does not.
+`npm run check-lessons` checks that each step's code passes, that the code before it does not, and that `sample` holds the lines the last step expects.
 
 ## Google sign-in
 
