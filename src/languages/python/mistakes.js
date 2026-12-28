@@ -17,7 +17,7 @@ export default {
   "inheritance": "Forgetting super().__init__(), so parent values are missing.",
   "encapsulation": "Thinking __name is fully private. It is only renamed.",
   "generators": "A generator can be used only once.",
-  "bigo": "Forgetting that 'x in list' inside a loop makes the work O(n\u00b2).",
+  "bigo": "Forgetting that 'x in list' inside a loop makes the work O(n²).",
   "recursion": "No base case.",
   "stack": "Calling pop() on an empty stack raises IndexError.",
   "queue": "Using list.pop(0) for big queues is slow.",
@@ -26,13 +26,5 @@ export default {
   "searching": "Using binary search on a list that is not sorted.",
   "patterns": "Picking a pattern before understanding the question.",
   "mutability": "b = a does not copy a list.",
-  "internals": "Saying threads make heavy calculation faster in standard CPython.",
-  "sql-select": "Using SELECT * when you need only a few columns.",
-  "sql-where": "Writing = NULL instead of IS NULL.",
-  "sql-order": "Expecting an order without ORDER BY.",
-  "sql-group": "Using an aggregate such as COUNT inside WHERE. Use HAVING.",
-  "sql-join": "Forgetting ON, which pairs every row with every row.",
-  "sql-subquery": "Using = with a subquery that returns many rows. Use IN.",
-  "sql-change": "UPDATE or DELETE without WHERE.",
-  "sql-design": "Storing several values in one cell, such as 'Python, SQL'."
+  "internals": "Saying threads make heavy calculation faster in standard CPython."
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
-import { runPython } from '../python/runner.js'
+import { runCode } from '../run/runner.js'
+import { engineOf } from '../languages/index.js'
 import { logActivity } from '../activity.js'
 
 export default function Example({ example, onWatch, language = 'python' }) {
@@ -15,7 +16,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
     setRunning(true)
     setOutput('Running...')
     logActivity()
-    const result = await runPython(code, { stdin, language })
+    const result = await runCode(code, { stdin, language })
     setOutput(result.output || '(no output)')
     setRunning(false)
   }
@@ -37,7 +38,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
         </label>
       )}
       <button className="primary" onClick={run} disabled={running}>▶ Run</button>
-      {language !== 'sql' && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
+      {engineOf(language).watch && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
       <button onClick={reset}>↺ Reset</button>
       <CodeActions code={code} stdin={stdin} />
       {output !== null && <pre className="screen">{output}</pre>}

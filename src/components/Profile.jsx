@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { topics } from '../topics/index.js'
+import { topics } from '../languages/topics.js'
+import { languages } from '../languages/index.js'
 import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
 import Daily from './Daily.jsx'
@@ -48,12 +49,12 @@ export default function Profile({ isDone }) {
       <Daily />
 
       <h2>My progress</h2>
-      {[['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']].map(([track, title]) => {
+      {languages.map(({ id: track, icon, name: title }) => {
         const list = topics.filter((topic) => topic.track === track)
         const done = list.filter((topic) => isDone(topic.id)).length
         return (
           <div key={track} className="card">
-            <strong>{title}: {Math.round((done / list.length) * 100)}%</strong>
+            <strong>{icon} {title}: {Math.round((done / list.length) * 100)}%</strong>
             <progress value={done} max={list.length} />
             <span>{done} of {list.length} topics done</span>
           </div>

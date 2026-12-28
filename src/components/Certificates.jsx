@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { topics, trackNames } from '../topics/index.js'
+import { topics } from '../languages/topics.js'
+import { getLanguage, languages } from '../languages/index.js'
 import { drawCertificate, toPdf } from '../certificate.js'
 import { useStored } from '../useStored.js'
 import { useSettled } from '../useSettled.js'
@@ -8,14 +9,6 @@ import Project from './Project.jsx'
 import CertificateView from './CertificateView.jsx'
 import { TOTAL } from '../exam/paper.js'
 import { signIn, useAccount } from '../cloud/account.js'
-
-// What each certificate is called and the skills printed on it.
-const COURSES = { python: 'Python Programming', sql: 'SQL and Databases', db: 'Database Programming with Python and SQL' }
-const SKILLS = {
-  python: 'Python basics · Functions · OOP · Data structures · Algorithms · APIs · Testing',
-  sql: 'Queries · Joins · Grouping · Subqueries · Table design · Views · Indexes',
-  db: 'Create, read, update and delete · Safe queries · Transactions',
-}
 
 const niceDate = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -38,14 +31,14 @@ export default function Certificates({ name, isDone }) {
     <>
       <h2>🏆 My certificates</h2>
       <p>Finish all topics of a section, sign in, then pass its test with 80% to unlock the certificate.</p>
-      {Object.keys(COURSES).map((track) => {
+      {languages.filter((language) => language.exam).map(({ id: track, name: title, exam: { project } }) => {
         const list = topics.filter((topic) => topic.track === track)
         const left = list.filter((topic) => !isDone(topic.id)).length
         const exam = exams[track] ?? {}
         const unlocked = exam.passed && user
         return (
           <div key={track} className="card">
-            <strong>{trackNames[track]}</strong>
+            <strong>{title}</strong>
             {exam.passed && !user ? (
               signInFirst
             ) : exam.passed ? (
@@ -64,9 +57,9 @@ export default function Certificates({ name, isDone }) {
                 )}
               </>
             ) : left ? (
-              <span>🔒 Finish {left} more {left === 1 ? 'topic' : 'topics'}{track === 'db' ? ', the final project' : ''} and the test to unlock this certificate.</span>
-            ) : track === 'db' && !exam.project ? (
-              <Project code={exam.projectCode} onCode={(projectCode) => update(track)({ projectCode })} onPass={() => update(track)({ project: true })} />
+              <span>🔒 Finish {left} more {left === 1 ? 'topic' : 'topics'}{project ? ', the final project' : ''} and the test to unlock this certificate.</span>
+            ) : project && !exam.project ? (
+              <Project track={track} project={project} code={exam.projectCode} onCode={(projectCode) => update(track)({ projectCode })} onPass={() => update(track)({ project: true })} />
             ) : !user ? (
               signInFirst
             ) : !checked ? (
@@ -85,13 +78,14 @@ export default function Certificates({ name, isDone }) {
 
 // Shows what the learner is working towards.
 function Locked({ name, track, count }) {
+  const { title, skills } = getLanguage(track).certificate
   const src = useMemo(
-    () => drawCertificate({ name: name || 'Your Name', course: COURSES[track], skills: SKILLS[track], count, score: 'yours', date: 'Your pass date', sample: true }).toDataURL('image/png'),
-    [name, track, count],
+    () => drawCertificate({ name: name || 'Your Name', course: title, skills, count, score: 'yours', date: 'Your pass date', sample: true }).toDataURL('image/png'),
+    [name, title, skills, count],
   )
   return (
     <figure className="locked">
-      <CertificateView src={src} alt={`Locked sample of the ${COURSES[track]} certificate`}>
+      <CertificateView src={src} alt={`Locked sample of the ${title} certificate`}>
         <span aria-hidden="true">🔒</span>
       </CertificateView>
       <figcaption>Sample. Tap it to see it big. Pass the test to unlock yours.</figcaption>
@@ -101,9 +95,10 @@ function Locked({ name, track, count }) {
 
 function Certificate({ track, count, passed }) {
   const { name, score, at } = passed
+  const { title, skills } = getLanguage(track).certificate
   const canvas = useMemo(
-    () => drawCertificate({ name, course: COURSES[track], skills: SKILLS[track], count, score: `${score} of ${TOTAL}`, date: niceDate(at) }),
-    [name, score, at, track, count],
+    () => drawCertificate({ name, course: title, skills, count, score: `${score} of ${TOTAL}`, date: niceDate(at) }),
+    [name, score, at, title, skills, count],
   )
   const src = useMemo(() => canvas.toDataURL('image/png'), [canvas])
 
@@ -127,7 +122,7 @@ function Certificate({ track, count, passed }) {
     const day = new Date(passed.at)
     const details = new URLSearchParams({
       startTask: 'CERTIFICATION_NAME',
-      name: COURSES[track],
+      name: title,
       organizationName: 'PrepNest',
       issueYear: day.getFullYear(),
       issueMonth: day.getMonth() + 1,
@@ -137,7 +132,7 @@ function Certificate({ track, count, passed }) {
 
   return (
     <>
-      <CertificateView src={src} alt={`Certificate of completion for ${name}: ${COURSES[track]}`} />
+      <CertificateView src={src} alt={`Certificate of completion for ${name}: ${title}`} />
       <button className="primary" onClick={() => save('pdf')}>📄 Get PDF</button>
       <button onClick={() => save('png')}>🖼️ Get image</button>
       <button onClick={addToLinkedIn}>💼 Add to LinkedIn</button>

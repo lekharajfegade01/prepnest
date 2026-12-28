@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
-import { runPython } from '../python/runner.js'
+import { runCode } from '../run/runner.js'
 import { logActivity } from '../activity.js'
-import { project } from '../exam/questions.js'
 import { isCorrect } from '../exam/check.js'
 
-export default function Project({ code = project.starter, onCode, onPass }) {
+export default function Project({ track, project, code = project.starter, onCode, onPass }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function run() {
-    const { output } = await runPython(code, { stdin: project.inputs[0], echo: false, language: 'db' })
+    const { output } = await runCode(code, { stdin: project.inputs[0], echo: false, language: track })
     setMessage(output || '(nothing)')
   }
 
@@ -18,7 +17,7 @@ export default function Project({ code = project.starter, onCode, onPass }) {
     setBusy(true)
     logActivity()
     try {
-      if (await isCorrect(code, project, 'db')) onPass()
+      if (await isCorrect(code, project, track)) onPass()
       else {
         await run()
         setMessage((output) => `Not yet. Compare your output with the rules above.\n\n${output}`)
@@ -31,7 +30,7 @@ export default function Project({ code = project.starter, onCode, onPass }) {
 
   return (
     <div>
-      <h3>🛠️ Final project: Student Manager</h3>
+      <h3>🛠️ Final project: {project.title}</h3>
       <pre className="code">{project.task}</pre>
       <p>Example input used by Run:</p>
       <pre className="code">{project.inputs[0]}</pre>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Quiz from './Quiz.jsx'
 import Challenge from './Challenge.jsx'
-import { trackNames } from '../topics/index.js'
+import { trackNames } from '../languages/topics.js'
 
 // Only questions and tasks, no lessons. Nothing is locked here.
 export default function Practice({ topics, progress, isDone, onProgress }) {

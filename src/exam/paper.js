@@ -1,6 +1,6 @@
 // Builds a test paper and marks it. A paper holds only ids, so it survives reloading.
-import { topics } from '../topics/index.js'
-import { coding, dbTheory } from './questions.js'
+import { topics } from '../languages/topics.js'
+import { getLanguage } from '../languages/index.js'
 
 export const THEORY_COUNT = 10
 export const CODING_COUNT = 3
@@ -13,7 +13,7 @@ export function theoryPool(track) {
   const lessons = topics
     .filter((topic) => topic.track === track)
     .flatMap((topic) => topic.quiz.map((quiz, i) => ({ ...quiz, id: `${topic.id}:${i}`, topic: topic.title })))
-  return track === 'db' ? [...lessons, ...dbTheory] : lessons
+  return [...lessons, ...(getLanguage(track).exam?.theory ?? [])]
 }
 
 export function shuffle(list) {
@@ -33,7 +33,7 @@ export function makePaper(track, previous = []) {
   return {
     theory: pick(theoryPool(track), THEORY_COUNT, previous)
       .map((question) => ({ id: question.id, order: shuffle(question.options.map((_, i) => i)) })),
-    coding: pick(coding[track], CODING_COUNT, previous).map((question) => question.id),
+    coding: pick(getLanguage(track).exam.coding, CODING_COUNT, previous).map((question) => question.id),
   }
 }
 

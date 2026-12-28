@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ValueBox from './ValueBox.jsx'
-import { runPython } from '../python/runner.js'
+import { runCode } from '../run/runner.js'
 
 export default function Visualizer({ code, stdin, onClose }) {
   const [result, setResult] = useState(null)
@@ -11,7 +11,8 @@ export default function Visualizer({ code, stdin, onClose }) {
 
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
-    runPython(code, { stdin, trace: true }).then(setResult)
+    // Step by step exists for Python only.
+    runCode(code, { stdin, trace: true }).then(setResult)
   }, [code, stdin])
 
   const steps = result?.steps ?? []

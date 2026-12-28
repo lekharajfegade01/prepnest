@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { topics, trackNames } from '../topics/index.js'
+import { topics, trackNames } from '../languages/topics.js'
 
 const questions = topics.flatMap((topic) =>
   topic.interview.map(([question, answer]) => ({ question, answer, title: topic.title, track: topic.track })),

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
-import { runPython } from '../python/runner.js'
+import { runCode } from '../run/runner.js'
 import { logActivity } from '../activity.js'
-import { coding } from '../exam/questions.js'
+import { getLanguage } from '../languages/index.js'
 import { isCorrect } from '../exam/check.js'
 import { CODING_MARKS, LOCK_MS, PASS, TOTAL, makePaper, paperIds, theoryPool } from '../exam/paper.js'
 
@@ -58,11 +58,11 @@ function Paper({ track, exam, update }) {
   const [outputs, setOutputs] = useState({})
   const pool = theoryPool(track)
   const theory = paper.theory.map((item) => ({ ...item, question: pool.find((q) => q.id === item.id) })).filter((item) => item.question)
-  const tasks = paper.coding.map((id) => coding[track].find((q) => q.id === id)).filter(Boolean)
+  const tasks = paper.coding.map((id) => getLanguage(track).exam.coding.find((q) => q.id === id)).filter(Boolean)
   const codeOf = (task) => code[task.id] ?? task.starter
 
   async function tryRun(task) {
-    const { output } = await runPython(codeOf(task), { stdin: task.inputs[0], echo: false, language: track })
+    const { output } = await runCode(codeOf(task), { stdin: task.inputs[0], echo: false, language: track })
     setOutputs((old) => ({ ...old, [task.id]: output || '(nothing)' }))
   }
 

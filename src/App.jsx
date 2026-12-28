@@ -10,12 +10,12 @@ import Revision from './components/Revision.jsx'
 import LastDay from './components/LastDay.jsx'
 import Profile from './components/Profile.jsx'
 import Practice from './components/Practice.jsx'
-import { topics } from './topics/index.js'
+import { topics } from './languages/topics.js'
+import { getLanguage, languages } from './languages/index.js'
 import { useStored } from './useStored.js'
 import { streakOf, useActivity } from './activity.js'
 import { useCloudSync } from './cloud/account.js'
 
-const LANGUAGES = [['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']]
 const PAGES = [
   ['learn', '📖', 'Learn'],
   ['practice', '📝', 'Practice'],
@@ -24,14 +24,14 @@ const PAGES = [
   ['lastday', '🔥', '1 day before'],
   ['profile', '👤', 'Me'],
 ]
-const START_CODE = { python: 'print("Hello, Python!")', sql: 'SELECT * FROM students;',
-  db: 'import sqlite3\n\nconn = sqlite3.connect(":memory:")\nconn.execute("CREATE TABLE t (name TEXT)")\nconn.execute("INSERT INTO t VALUES (?)", ("Asha",))\nprint(conn.execute("SELECT * FROM t").fetchall())' }
+const START_CODE = Object.fromEntries(languages.map((language) => [language.id, language.startCode]))
 
 export default function App() {
   useCloudSync()
   const [progress, setProgress] = useStored('py-progress', {})
-  // Python and SQL are separate: every page shows only the chosen one.
-  const [language, setLanguage] = useStored('py-language', 'python')
+  // Languages are separate: every page shows only the chosen one.
+  const [chosen, setLanguage] = useStored('py-language', 'python')
+  const language = getLanguage(chosen).id
   const [page, setPage] = useStored('py-view', 'learn')
   const [current, setCurrent] = useStored('py-topic', {})
   const [unlockAll, setUnlockAll] = useStored('py-unlock', false)
@@ -92,8 +92,8 @@ export default function App() {
         </strong>
         <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
         <div className="languages">
-          {LANGUAGES.map(([id, name]) => (
-            <button key={id} className={language === id ? 'active' : ''} onClick={() => open(id, page)}>{name}</button>
+          {languages.map(({ id, icon, name }) => (
+            <button key={id} className={language === id ? 'active' : ''} onClick={() => open(id, page)}>{icon} {name}</button>
           ))}
         </div>
         <div className="pages">

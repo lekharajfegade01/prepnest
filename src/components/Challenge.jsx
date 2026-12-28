@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
-import { runPython } from '../python/runner.js'
+import { runCode } from '../run/runner.js'
+import { engineOf } from '../languages/index.js'
 import { logActivity } from '../activity.js'
 
 const clean = (text) => text.split('\n').map((line) => line.trimEnd()).join('\n').trim()
@@ -18,9 +19,9 @@ export default function Challenge({ challenge, passed, onPass, language }) {
     logActivity()
     for (const test of challenge.tests) {
       const options = { stdin: test.stdin, echo: false, language }
-      // For SQL, the right answer is whatever the solution returns.
-      const expected = language === 'sql' ? clean((await runPython(challenge.solution, options)).output) : test.expected
-      const { ok, output } = await runPython(code, options)
+      // Without listed outputs (SQL), the right answer is whatever the solution returns.
+      const expected = engineOf(language).tests ? test.expected : clean((await runCode(challenge.solution, options)).output)
+      const { ok, output } = await runCode(code, options)
       if (!ok || !code.trim() || clean(output) !== expected) {
         const input = test.stdin ? `For input:\n${test.stdin}\n\n` : ''
         setMessage({

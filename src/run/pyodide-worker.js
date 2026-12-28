@@ -1,6 +1,6 @@
 import RUNNER from './runner.py?raw'
 
-// Runs Python away from the page, so an endless loop cannot freeze the website.
+// Runs Python and SQL away from the page, so an endless loop cannot freeze the website.
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'
 
 const ready = import(/* @vite-ignore */ PYODIDE_URL + 'pyodide.mjs').then(({ loadPyodide }) =>
@@ -12,7 +12,7 @@ ready.then(
 )
 
 onmessage = async ({ data }) => {
-  const { id, code, stdin, echo, trace, language, mode } = data
+  const { id, code, stdin, echo, trace, engine, mode } = data
   const py = await ready
   let output = ''
   const decoder = new TextDecoder()
@@ -29,7 +29,7 @@ onmessage = async ({ data }) => {
   try {
     const namespace = py.toPy({})
     py.runPython(RUNNER, { globals: namespace })
-    if (language === 'sql') {
+    if (engine === 'sql') {
       const runSql = namespace.get('run_sql')
       const reply = runSql(code, !echo, mode)
       const [good, text] = reply.toJs()

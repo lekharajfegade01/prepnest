@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { topics, trackNames } from '../topics/index.js'
+import { topics, trackNames } from '../languages/topics.js'
 
 const SECONDS = 90
 

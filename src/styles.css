@@ -122,7 +122,7 @@ button:active:not(:disabled) { transform: scale(.96); }
 .topbar .languages button.active { background: #ffd43b; border-color: #ffd43b; color: #111522; font-weight: 700; }
 @media (max-width: 760px) {
   .topbar strong { width: 100%; margin: 0; }
-  .languages { display: flex; width: 100%; margin: 0; }
+  .languages { display: flex; width: 100%; margin: 0; overflow-x: auto; }
   .languages button { flex: 1; }
 }
 @media (max-width: 760px) { .languages button { padding: 4px 2px; white-space: nowrap; font-size: 14px; } }
