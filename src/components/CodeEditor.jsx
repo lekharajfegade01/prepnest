@@ -17,6 +17,8 @@ export default function CodeEditor({ value, onChange, onRun, label }) {
       aria-label={label}
       spellCheck="false"
       autoCapitalize="off"
+      autoCorrect="off"
+      autoComplete="off"
       rows={Math.max(7, value.split('\n').length + 1)}
       value={value}
       onChange={(event) => onChange(event.target.value)}

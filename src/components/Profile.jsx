@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { topics } from '../topics/index.js'
+import { useStored } from '../useStored.js'
+import { useInstall } from '../pwa/install.js'
+
+const SAVED = ['py-name', 'py-progress', 'py-lastday', 'py-unlock']
+
+export default function Profile({ isDone }) {
+  const [name, setName] = useStored('py-name', '')
+  const [message, setMessage] = useState('')
+  const { installed, install } = useInstall()
+
+  function backup() {
+    const data = Object.fromEntries(SAVED.map((key) => [key, JSON.parse(localStorage.getItem(key))]))
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
+    link.download = 'prepnest-backup.json'
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
+
+  async function restore(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const data = JSON.parse(await file.text())
+      if (!data || typeof data['py-progress'] !== 'object' || !data['py-progress']) throw new Error()
+      for (const key of SAVED) if (data[key] != null) localStorage.setItem(key, JSON.stringify(data[key]))
+      window.location.reload()
+    } catch {
+      setMessage('That is not a PrepNest backup file.')
+    }
+  }
+
+  return (
+    <div>
+      <h1>👤 {name ? `Hi, ${name}!` : 'My profile'}</h1>
+      <label className="card">
+        Your name
+        <input type="text" value={name} maxLength="30" placeholder="Type your name" onChange={(event) => setName(event.target.value)} />
+      </label>
+
+      <h2>My progress</h2>
+      {[['python', '🐍 Python'], ['sql', '🗄️ SQL']].map(([track, title]) => {
+        const list = topics.filter((topic) => topic.track === track)
+        const done = list.filter((topic) => isDone(topic.id)).length
+        return (
+          <div key={track} className="card">
+            <strong>{title}: {Math.round((done / list.length) * 100)}%</strong>
+            <progress value={done} max={list.length} />
+            <span>{done} of {list.length} topics done</span>
+          </div>
+        )
+      })}
+
+      <h2>📲 Install as an app</h2>
+      <div className="card">
+        {installed ? (
+          <span>✅ You are using the installed app.</span>
+        ) : install ? (
+          <button className="primary" onClick={install}>Install PrepNest</button>
+        ) : (
+          <>
+            <span><strong>Android (Chrome):</strong> tap ⋮ menu, then "Add to Home screen" or "Install app".</span>
+            <span><strong>iPhone (Safari):</strong> tap the Share button, then "Add to Home Screen".</span>
+          </>
+        )}
+      </div>
+
+      <h2>💾 Backup</h2>
+      <div className="card">
+        <span>Your progress is saved on this device only. To move it to another device, download a backup and open it there.</span>
+        <button onClick={backup}>⬇️ Download backup</button>
+        <label>Restore from a backup <input type="file" accept=".json,application/json" onChange={restore} /></label>
+        {message && <span role="alert">{message}</span>}
+      </div>
+    </div>
+  )
+}
