@@ -53,7 +53,9 @@ async function userChanged(user) {
   set({ ready: true, user, checked: false, status: '' })
   if (!user) return
   const link = read(LINK)
-  if (link && link.uid !== user.uid) {
+  // The same person with a new account, after deleting the old one: nothing to ask.
+  if (link && link.uid !== user.uid && link.email === user.email) localStorage.removeItem(LINK)
+  else if (link && link.uid !== user.uid) {
     const replace = window.confirm(
       `This device has progress from another account.\n\nOK: replace it with the progress of ${user.email}.\nCancel: do not sign in.`,
     )
@@ -67,15 +69,23 @@ async function userChanged(user) {
 
 let running = null
 let failedAt = 0
+let deleting = false
 export function sync() {
   const { user } = state
-  if (!user) return Promise.resolve()
+  if (!user || deleting) return Promise.resolve()
   running ??= (async () => {
     set({ status: 'saving' })
     try {
       const remote = await firebase.load(user.uid)
       // Read the device only now, so work done while waiting is included.
       const link = read(LINK)
+      // It was saved before and is gone now: deleted from another device. Do not upload it again.
+      if (!remote && link?.uid === user.uid) {
+        localStorage.removeItem(LINK)
+        set({ error: 'Your online data was deleted, so you are signed out here. Progress on this device is kept.' })
+        await firebase.logout()
+        return
+      }
       const base = link?.uid === user.uid ? link.data : undefined
       const local = readLocal()
       const merged = {}
@@ -90,7 +100,7 @@ export function sync() {
       if (!link?.named && !merged['py-name'] && user.name) merged['py-name'] = user.name.slice(0, 30)
       writeLocal(merged)
       if (!same(remote, merged)) await firebase.save(user.uid, merged)
-      localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, data: merged, named: true }))
+      localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, email: user.email, data: merged, named: true }))
       failedAt = 0
       set({ checked: true, status: 'saved', error: '' })
     } catch {
@@ -121,6 +131,31 @@ export async function signOut() {
   await sync()
   if (state.status === 'waiting' && !window.confirm('Your latest progress is not saved online yet. Sign out anyway?')) return
   await firebase.logout()
+}
+
+// Removes the online data, the sign-in record and the copy on this device.
+export async function deleteAccount() {
+  const { uid } = state.user
+  set({ error: '' })
+  try {
+    await firebase.confirmUser()
+  } catch (error) {
+    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) return
+    set({ error: 'Nothing was deleted. Choose the same Google account, and allow the pop-up window.' })
+    return
+  }
+  deleting = true
+  try {
+    await running
+    await firebase.removeData(uid)
+    await firebase.removeUser()
+    localStorage.removeItem(LINK)
+    writeLocal({})
+  } catch {
+    set({ error: 'Could not delete everything. Check your internet and try again.' })
+  } finally {
+    deleting = false
+  }
 }
 
 const subscribe = (listener) => {

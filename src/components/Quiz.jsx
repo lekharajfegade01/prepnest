@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { logActivity } from '../activity.js'
+import { shuffle } from '../exam/paper.js'
 
 export default function Quiz({ questions, passed, onPass }) {
   const [answers, setAnswers] = useState({})
+  // A new order of options each time, so the place of the right one gives nothing away.
+  const [orders] = useState(() => questions.map((q) => shuffle(q.options.map((_, i) => i))))
 
   function choose(question, option) {
     const next = { ...answers, [question]: option }
@@ -18,13 +21,13 @@ export default function Quiz({ questions, passed, onPass }) {
       {questions.map((q, i) => (
         <fieldset key={i}>
           <legend>{q.q}</legend>
-          {q.options.map((option, j) => (
+          {orders[i].map((j) => (
             <button
               key={j}
               className={answers[i] === j ? (j === q.answer ? 'right' : 'wrong') : ''}
               onClick={() => choose(i, j)}
             >
-              {option}
+              {q.options[j]}
             </button>
           ))}
           {answers[i] !== undefined && <p>{answers[i] === q.answer ? 'Correct!' : 'Not quite, try again.'}</p>}

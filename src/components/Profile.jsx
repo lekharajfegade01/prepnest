@@ -5,7 +5,7 @@ import { useInstall } from '../pwa/install.js'
 import Daily from './Daily.jsx'
 import Account from './Account.jsx'
 import Certificates from './Certificates.jsx'
-import { SAVED } from '../cloud/data.js'
+import { BACKED_UP } from '../cloud/data.js'
 
 export default function Profile({ isDone }) {
   const [name, setName] = useStored('py-name', '')
@@ -13,7 +13,7 @@ export default function Profile({ isDone }) {
   const { installed, install } = useInstall()
 
   function backup() {
-    const data = Object.fromEntries(SAVED.map((key) => [key, JSON.parse(localStorage.getItem(key))]))
+    const data = Object.fromEntries(BACKED_UP.map((key) => [key, JSON.parse(localStorage.getItem(key))]))
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
     link.download = 'prepnest-backup.json'
@@ -28,7 +28,7 @@ export default function Profile({ isDone }) {
     try {
       const data = JSON.parse(await file.text())
       if (!data || typeof data['py-progress'] !== 'object' || !data['py-progress']) throw new Error()
-      for (const key of SAVED) if (data[key] != null) localStorage.setItem(key, JSON.stringify(data[key]))
+      for (const key of BACKED_UP) if (data[key] != null) localStorage.setItem(key, JSON.stringify(data[key]))
       window.location.reload()
     } catch {
       setMessage('That is not a PrepNest backup file.')
@@ -78,7 +78,7 @@ export default function Profile({ isDone }) {
 
       <h2>💾 Backup</h2>
       <div className="card">
-        <span>You can also keep a copy as a file, or move progress without signing in: download a backup and open it on the other device.</span>
+        <span>You can also keep a copy as a file, or move progress without signing in: download a backup and open it on the other device. Test results and certificates are not in the file; they stay in your account.</span>
         <button onClick={backup}>⬇️ Download backup</button>
         <label>Restore from a backup <input type="file" accept=".json,application/json" onChange={restore} /></label>
         {message && <span role="alert">{message}</span>}

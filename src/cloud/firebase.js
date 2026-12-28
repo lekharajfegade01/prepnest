@@ -1,7 +1,7 @@
 // The only file that talks to Firebase. It is loaded only when sign-in is needed.
 import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore/lite'
+import { deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut } from 'firebase/auth'
+import { deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore/lite'
 
 // These values only name the project. The Firestore rules protect the data.
 const app = initializeApp({
@@ -28,3 +28,8 @@ export async function load(uid) {
 
 export const save = (uid, data) =>
   setDoc(doc(db, 'users', uid), { data: JSON.stringify(data), updated: serverTimestamp() })
+
+// Deleting an account needs a fresh Google check first.
+export const confirmUser = () => reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider())
+export const removeData = (uid) => deleteDoc(doc(db, 'users', uid))
+export const removeUser = () => deleteUser(auth.currentUser)

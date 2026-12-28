@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { topics, trackNames } from '../topics/index.js'
 import { drawCertificate, toPdf } from '../certificate.js'
 import { useStored } from '../useStored.js'
+import { useSettled } from '../useSettled.js'
 import Exam from './Exam.jsx'
 import Project from './Project.jsx'
 import CertificateView from './CertificateView.jsx'
@@ -23,6 +25,8 @@ export default function Certificates({ name, isDone }) {
   const update = (track) => (changes) => setExams((old) => ({ ...old, [track]: { ...old[track], ...changes } }))
   // The test and the certificate need a signed-in account.
   const { ready, user, checked } = useAccount()
+  // The sample is redrawn only after typing stops, so the name box stays fast.
+  const settledName = useSettled(name.trim())
   const signInFirst = (
     <>
       <span>🔑 Sign in with Google to take the test and get your certificate.</span>
@@ -47,9 +51,17 @@ export default function Certificates({ name, isDone }) {
             ) : exam.passed ? (
               <>
                 <span>✅ Test passed with {exam.passed.score} marks.</span>
-                {name.trim()
-                  ? <Certificate name={name.trim()} track={track} count={list.length} passed={exam.passed} />
-                  : <span>Type your name above to see your certificate.</span>}
+                {exam.passed.name ? (
+                  <Certificate track={track} count={list.length} passed={exam.passed} />
+                ) : name.trim() ? (
+                  // Passes from before the name was saved with the result.
+                  <>
+                    <span>Your certificate will say <strong>{name.trim()}</strong>. This cannot be changed later.</span>
+                    <button className="primary" onClick={() => update(track)({ passed: { ...exam.passed, name: name.trim() } })}>Use this name</button>
+                  </>
+                ) : (
+                  <span>Type your name above to see your certificate.</span>
+                )}
               </>
             ) : left ? (
               <span>🔒 Finish {left} more {left === 1 ? 'topic' : 'topics'}{track === 'db' ? ', the final project' : ''} and the test to unlock this certificate.</span>
@@ -61,9 +73,9 @@ export default function Certificates({ name, isDone }) {
               // Wait, so a lock or a result from another device is not missed.
               <span>⏳ Loading your account...</span>
             ) : (
-              <Exam track={track} exam={exam} update={update(track)} />
+              <Exam track={track} name={name.trim()} exam={exam} update={update(track)} />
             )}
-            {!unlocked && !exam.paper && <Locked name={name.trim()} track={track} count={list.length} />}
+            {!unlocked && !exam.paper && <Locked name={settledName} track={track} count={list.length} />}
           </div>
         )
       })}
@@ -73,10 +85,13 @@ export default function Certificates({ name, isDone }) {
 
 // Shows what the learner is working towards.
 function Locked({ name, track, count }) {
-  const canvas = drawCertificate({ name: name || 'Your Name', course: COURSES[track], skills: SKILLS[track], count, score: 'yours', date: 'Your pass date', sample: true })
+  const src = useMemo(
+    () => drawCertificate({ name: name || 'Your Name', course: COURSES[track], skills: SKILLS[track], count, score: 'yours', date: 'Your pass date', sample: true }).toDataURL('image/png'),
+    [name, track, count],
+  )
   return (
     <figure className="locked">
-      <CertificateView src={canvas.toDataURL('image/png')} alt={`Locked sample of the ${COURSES[track]} certificate`}>
+      <CertificateView src={src} alt={`Locked sample of the ${COURSES[track]} certificate`}>
         <span aria-hidden="true">🔒</span>
       </CertificateView>
       <figcaption>Sample. Tap it to see it big. Pass the test to unlock yours.</figcaption>
@@ -84,8 +99,13 @@ function Locked({ name, track, count }) {
   )
 }
 
-function Certificate({ name, track, count, passed }) {
-  const canvas = drawCertificate({ name, course: COURSES[track], skills: SKILLS[track], count, score: `${passed.score} of ${TOTAL}`, date: niceDate(passed.at) })
+function Certificate({ track, count, passed }) {
+  const { name, score, at } = passed
+  const canvas = useMemo(
+    () => drawCertificate({ name, course: COURSES[track], skills: SKILLS[track], count, score: `${score} of ${TOTAL}`, date: niceDate(at) }),
+    [name, score, at, track, count],
+  )
+  const src = useMemo(() => canvas.toDataURL('image/png'), [canvas])
 
   async function save(type) {
     const blob = type === 'pdf' ? toPdf(canvas) : await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
@@ -117,7 +137,7 @@ function Certificate({ name, track, count, passed }) {
 
   return (
     <>
-      <CertificateView src={canvas.toDataURL('image/png')} alt={`Certificate of completion for ${name}: ${COURSES[track]}`} />
+      <CertificateView src={src} alt={`Certificate of completion for ${name}: ${COURSES[track]}`} />
       <button className="primary" onClick={() => save('pdf')}>📄 Get PDF</button>
       <button onClick={() => save('png')}>🖼️ Get image</button>
       <button onClick={addToLinkedIn}>💼 Add to LinkedIn</button>

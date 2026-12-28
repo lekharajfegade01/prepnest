@@ -9,7 +9,7 @@ import { CODING_MARKS, LOCK_MS, PASS, TOTAL, makePaper, paperIds, theoryPool } f
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 // `exam` is what is saved for this section: the open paper, answers, lock time and last result.
-export default function Exam({ track, exam, update }) {
+export default function Exam({ track, name, exam, update }) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000)
@@ -20,7 +20,8 @@ export default function Exam({ track, exam, update }) {
 
   function start() {
     logActivity()
-    update({ paper: makePaper(track, exam.previous), answers: {}, code: {}, result: null })
+    // The name is kept with the paper, so it is fixed once the test starts.
+    update({ paper: { ...makePaper(track, exam.previous), name }, answers: {}, code: {}, result: null })
   }
 
   if (exam.paper) return <Paper track={track} exam={exam} update={update} />
@@ -38,7 +39,12 @@ export default function Exam({ track, exam, update }) {
       ) : (
         <>
           <span>📝 Test: {TOTAL - 3 * CODING_MARKS} theory questions and 3 coding questions. You need 80% ({PASS} of {TOTAL} marks). If you do not pass, it is locked for 24 hours.</span>
-          <button className="primary" onClick={start}>Start the test</button>
+          <span>
+            {name
+              ? <>Your certificate will say <strong>{name}</strong>. Check the spelling: it cannot be changed after you start.</>
+              : 'Type your name above first. It goes on your certificate.'}
+          </span>
+          <button className="primary" onClick={start} disabled={!name}>Start the test</button>
         </>
       )}
     </>
@@ -84,7 +90,7 @@ function Paper({ track, exam, update }) {
         previous: paperIds(paper),
         result: passed ? null : { score, revise: [...revise] },
         lockedUntil: passed ? 0 : Date.now() + LOCK_MS,
-        ...(passed && { passed: { at: Date.now(), score } }),
+        ...(passed && { passed: { at: Date.now(), score, name: paper.name ?? '' } }),
       })
     } catch {
       setError('Could not check your code. Connect to the internet and submit again. Your answers are kept.')

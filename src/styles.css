@@ -177,3 +177,6 @@ button:active:not(:disabled) { transform: scale(.96); }
 @media (orientation: portrait) and (max-width: 700px) {
   .viewer img { width: min(82dvh, 133vw); transform: translate(-50%, -50%) rotate(90deg); }
 }
+.card input[type="file"] { display: block; width: 100%; }
+.card label:has(input[type="file"]) { align-self: stretch; min-width: 0; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
