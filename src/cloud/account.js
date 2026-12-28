@@ -176,6 +176,13 @@ const subscribe = (listener) => {
 }
 export const useAccount = () => useSyncExternalStore(subscribe, () => state)
 
+// True when nobody is signed in. A returning learner is given time to be
+// signed back in first, so nothing flashes grey while the account loads.
+export function useSignedOut() {
+  const { ready, user, error } = useAccount()
+  return !user && (ready || Boolean(error) || !read(LINK))
+}
+
 // Runs once in App: signs back in after reopening, and saves changes as they happen.
 export function useCloudSync() {
   useEffect(() => {

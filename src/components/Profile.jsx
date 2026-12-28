@@ -9,6 +9,7 @@ import Daily from './Daily.jsx'
 import NameBox from './NameBox.jsx'
 import { streakOf, useActivity } from '../activity.js'
 import Account from './Account.jsx'
+import { useSignedOut } from '../cloud/account.js'
 import Certificates from './Certificates.jsx'
 import { BACKED_UP } from '../cloud/data.js'
 
@@ -29,6 +30,8 @@ export default function Profile({ isDone, language, tab, setTab }) {
   const [message, setMessage] = useState('')
   const { installed, install } = useInstall()
   const [projectWork] = useStored('py-projects', {})
+  // Tests and certificates need an account, so they look greyed without one.
+  const signedOut = useSignedOut()
 
   function backup() {
     const data = Object.fromEntries(BACKED_UP.map((key) => [key, JSON.parse(localStorage.getItem(key))]))
@@ -58,7 +61,7 @@ export default function Profile({ isDone, language, tab, setTab }) {
       <h1><Avatar /> {name ? `Hi, ${name}!` : 'My profile'}</h1>
       <nav className="tabs profile-tabs">
         {TABS.map(([id, icon, label]) => (
-          <button key={id} className={tab === id ? 'active' : ''} aria-pressed={tab === id} onClick={() => setTab(id)}>
+          <button key={id} className={`${tab === id ? 'active' : ''} ${signedOut && id === 'certificates' ? 'off' : ''}`} aria-pressed={tab === id} onClick={() => setTab(id)}>
             <span>{icon}</span> <span>{label}</span>
           </button>
         ))}
@@ -69,7 +72,7 @@ export default function Profile({ isDone, language, tab, setTab }) {
         <div className="stats">
           <div className="card"><strong>🔥 {streak}</strong><span>day streak</span></div>
           <div className="card"><strong>✅ {finished}</strong><span>of {topics.length} topics</span></div>
-          <div className="card"><strong>🏆 {tests.filter((item) => exams[item.id]?.passed).length}</strong><span>of {tests.length} tests passed</span></div>
+          <div className={`card ${signedOut ? 'closed' : ''}`}><strong>🏆 {tests.filter((item) => exams[item.id]?.passed).length}</strong><span>of {tests.length} tests passed</span></div>
         </div>
         <div className="grid progress-grid">
           {languages.map(({ id: track, icon, name: title, requires, projects = [] }) => {
@@ -96,7 +99,7 @@ export default function Profile({ isDone, language, tab, setTab }) {
       </div>
 
       <div hidden={tab !== 'certificates'}>
-        <NameBox label="Certificate name" name={name} setName={setName} />
+        <NameBox label="Certificate name" name={name} setName={setName} disabled={signedOut} />
         <Certificates name={name} isDone={isDone} language={language} exams={exams} setExams={setExams} />
       </div>
 

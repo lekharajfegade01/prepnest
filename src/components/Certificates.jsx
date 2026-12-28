@@ -7,7 +7,7 @@ import Exam from './Exam.jsx'
 import Project from './Project.jsx'
 import CertificateView from './CertificateView.jsx'
 import { TOTAL } from '../exam/paper.js'
-import { signIn, useAccount } from '../cloud/account.js'
+import { signIn, useAccount, useSignedOut } from '../cloud/account.js'
 
 const niceDate = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -18,25 +18,28 @@ export default function Certificates({ name, isDone, language, exams, setExams }
     tests.find((item) => exams[item.id]?.paper)?.id ?? (tests.some((item) => item.id === language) ? language : tests[0].id))
   const update = (track) => (changes) => setExams((old) => ({ ...old, [track]: { ...old[track], ...changes } }))
   // The test and the certificate need a signed-in account.
-  const { ready, user, checked } = useAccount()
+  const { ready, user, checked, error } = useAccount()
+  const signedOut = useSignedOut()
   // The sample is redrawn only after typing stops, so the name box stays fast.
   const settledName = useSettled(name.trim())
-  const signInFirst = (
-    <>
-      <span>🔑 Sign in with Google to take the test and get your certificate.</span>
-      <button className="primary" disabled={!ready} onClick={signIn}>Sign in with Google</button>
-    </>
-  )
+  const signInFirst = <span>{signedOut ? '🔒 Sign in with Google to open this.' : '⏳ Loading your account...'}</span>
 
   return (
     <>
       <p>Pass a section's test with 80% to get its certificate.</p>
+      {signedOut && (
+        <div className="card">
+          <span>🔑 Tests and certificates need Google sign-in.</span>
+          <button className="primary" disabled={!ready} onClick={signIn}>Sign in with Google</button>
+          {error && <span role="alert">{error}</span>}
+        </div>
+      )}
       <div className="chips">
         {tests.map(({ id, name: title }) => {
           const open = !leftToOpen(id, isDone) && topics.every((topic) => topic.track !== id || isDone(topic.id))
           return (
-            <button key={id} className={picked === id ? 'active' : ''} aria-pressed={picked === id} onClick={() => setPicked(id)}>
-              {exams[id]?.passed ? '✅' : open ? '📝' : '🔒'} {title}
+            <button key={id} className={`${picked === id ? 'active' : ''} ${signedOut ? 'off' : ''}`} aria-pressed={picked === id} onClick={() => setPicked(id)}>
+              {signedOut ? '🔒' : exams[id]?.passed ? '✅' : open ? '📝' : '🔒'} {title}
             </button>
           )
         })}
@@ -47,8 +50,10 @@ export default function Certificates({ name, isDone, language, exams, setExams }
         const exam = exams[track] ?? {}
         const before = leftToOpen(track, isDone)
         const unlocked = exam.passed && user
+        // The final project can still be practised without signing in, so it is not greyed.
+        const practising = !exam.passed && !before && !left && project && !exam.project
         return (
-          <div key={track} className="card" hidden={track !== picked}>
+          <div key={track} className={`card ${signedOut && !practising ? 'closed' : ''}`} hidden={track !== picked}>
             <strong>{title}</strong>
             {exam.passed && !user ? (
               signInFirst

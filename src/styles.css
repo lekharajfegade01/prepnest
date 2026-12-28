@@ -141,6 +141,8 @@ button:active:not(:disabled) { transform: scale(.96); }
 }
 
 .card.closed { background: var(--soft); color: var(--muted); }
+.card.closed .locked .view img { filter: grayscale(1); opacity: .5; }
+.tabs button.off, .chips button.off { filter: grayscale(1); opacity: .55; }
 
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 320px; }
 .calendar button { margin: 0; padding: 4px 0; border: 0; border-radius: 6px; background: var(--soft); font-size: 13px; }

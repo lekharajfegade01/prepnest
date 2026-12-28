@@ -5,6 +5,7 @@ import OnComputer from './OnComputer.jsx'
 import { runCode } from '../run/runner.js'
 import { logActivity } from '../activity.js'
 import { outputHas } from '../projects.js'
+import { getLanguage } from '../languages/index.js'
 
 function download(name, text) {
   const link = document.createElement('a')
@@ -15,7 +16,7 @@ function download(name, text) {
 }
 
 // One project: the question first, then small questions with hints and the code.
-export default function ProjectGuide({ project, language, left, saved, onSave }) {
+export default function ProjectGuide({ project, language, left, toFinish, saved, onSave }) {
   const { steps, computerOnly } = project
   const done = saved.done ?? {}
   const count = steps.filter((_, i) => done[i]).length
@@ -25,6 +26,11 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
   const finished = project.demo ?? steps.at(-1).code
 
   const pass = () => onSave({ done: { ...done, [at]: true } })
+
+  // Answers stay closed until every topic of this course has its tick.
+  const locked = toFinish > 0 && (
+    <p className="analogy">🔒 Answers open when all {getLanguage(language).name} topics have a ✓ ({toFinish} left). Finish the full course to see them.</p>
+  )
 
   // Coding projects ask small questions. A computer project has steps to follow.
   const word = computerOnly ? 'Step' : 'Question'
@@ -70,13 +76,18 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
           {stepButtons}
           <h3>Step {at + 1}: {steps[at].title}</h3>
           <p className="task">{steps[at].task}</p>
+          {locked}
           {steps[at].files.map(([name, text]) => (
             <section key={name} className="example">
               <h3>{name}</h3>
-              <pre className="screen">{text}</pre>
-              <CodeActions code={text} send={false} />
-              {/* Browsers rename files without a normal ending, so those are copied by hand. */}
-              {/^[^.].*\./.test(name) && <button onClick={() => download(name, text)}>⬇️ Download</button>}
+              {!locked && (
+                <>
+                  <pre className="screen">{text}</pre>
+                  <CodeActions code={text} send={false} />
+                  {/* Browsers rename files without a normal ending, so those are copied by hand. */}
+                  {/^[^.].*\./.test(name) && <button onClick={() => download(name, text)}>⬇️ Download</button>}
+                </>
+              )}
             </section>
           ))}
           {steps[at].run && (
@@ -115,6 +126,7 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
               starter={project.starter}
               onCode={(value) => onSave({ code: value })}
               onPass={pass}
+              locked={locked}
             />
             {nextButton}
             {cheer}
@@ -124,8 +136,9 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
             <>
               <p>
                 <button onClick={() => download(project.file, code)}>⬇️ Download my code</button>
-                <button onClick={() => download(project.file, finished)}>⬇️ Download the finished code</button>
+                {!locked && <button onClick={() => download(project.file, finished)}>⬇️ Download the finished code</button>}
               </p>
+              {locked}
               <OnComputer guide={project.computer} />
             </>
           )}
@@ -135,7 +148,7 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
   )
 }
 
-function Step({ number, total, step, passed, language, code, starter, onCode, onPass }) {
+function Step({ number, total, step, passed, language, code, starter, onCode, onPass, locked }) {
   const [stdin, setStdin] = useState(step.stdin ?? '')
   const [output, setOutput] = useState(null)
   const [message, setMessage] = useState(null)
@@ -194,11 +207,13 @@ function Step({ number, total, step, passed, language, code, starter, onCode, on
       <CodeActions code={code} stdin={stdin} />
       {output !== null && <pre className="screen">{output}</pre>}
       {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}
-      <details>
-        <summary>Show the answer</summary>
-        <pre className="code">{step.code}</pre>
-        <CodeActions code={step.code} stdin={step.stdin} />
-      </details>
+      {locked || (
+        <details>
+          <summary>Show the answer</summary>
+          <pre className="code">{step.code}</pre>
+          <CodeActions code={step.code} stdin={step.stdin} />
+        </details>
+      )}
     </section>
   )
 }

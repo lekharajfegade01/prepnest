@@ -39,6 +39,7 @@ Projects are practice only and are not needed for certificates. Each section kee
 - `steps`: `title`, `task`, `hint`, `expect`, `code` and, for programs that use `input()`, `stdin`. "Check my answer" passes when the `expect` lines appear in the output in that order.
 - `computer`: the "On your computer" steps (see `computer.js`).
 - `demo` (optional): the finished program, if it is not the last step's code.
+- Project answers ("Show the answer", the finished code and a computer project's files) stay closed until every topic of that course is done. Nothing to set per project.
 - `computerOnly`: for what cannot run in the browser. Then give, in each step, `files` as `[name, text]` and optionally `run`.
 
 `npm run check-lessons` checks that each step's code passes, that the code before it does not, and that `sample` holds the lines the last step expects.

@@ -201,6 +201,7 @@ export default function App() {
               project={project}
               language={language}
               left={projectOpen(project) ? 0 : projectLeft(project)}
+              toFinish={list.filter((item) => !isDone(item.id)).length}
               saved={projectWork[project.id] ?? {}}
               onSave={(changes) => setProjectWork((old) => ({ ...old, [project.id]: { ...old[project.id], ...changes } }))}
             />
