@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SYNCED } from './cloud/data.js'
 
 // Counts practice actions for each day, saved on this device.
 const listeners = new Set()
@@ -38,7 +39,11 @@ export function useActivity() {
   useEffect(() => {
     const listener = () => setDays(read('py-activity', {}))
     listeners.add(listener)
-    return () => listeners.delete(listener)
+    window.addEventListener(SYNCED, listener)
+    return () => {
+      listeners.delete(listener)
+      window.removeEventListener(SYNCED, listener)
+    }
   }, [])
   return days
 }

@@ -13,6 +13,7 @@ import Practice from './components/Practice.jsx'
 import { topics } from './topics/index.js'
 import { useStored } from './useStored.js'
 import { streakOf, useActivity } from './activity.js'
+import { useCloudSync } from './cloud/account.js'
 
 const LANGUAGES = [['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']]
 const PAGES = [
@@ -27,6 +28,7 @@ const START_CODE = { python: 'print("Hello, Python!")', sql: 'SELECT * FROM stud
   db: 'import sqlite3\n\nconn = sqlite3.connect(":memory:")\nconn.execute("CREATE TABLE t (name TEXT)")\nconn.execute("INSERT INTO t VALUES (?)", ("Asha",))\nprint(conn.execute("SELECT * FROM t").fetchall())' }
 
 export default function App() {
+  useCloudSync()
   const [progress, setProgress] = useStored('py-progress', {})
   // Python and SQL are separate: every page shows only the chosen one.
   const [language, setLanguage] = useStored('py-language', 'python')

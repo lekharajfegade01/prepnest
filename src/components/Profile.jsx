@@ -3,8 +3,8 @@ import { topics } from '../topics/index.js'
 import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
 import Daily from './Daily.jsx'
-
-const SAVED = ['py-name', 'py-progress', 'py-lastday', 'py-unlock', 'py-activity', 'py-goal']
+import Account from './Account.jsx'
+import { SAVED } from '../cloud/data.js'
 
 export default function Profile({ isDone }) {
   const [name, setName] = useStored('py-name', '')
@@ -42,6 +42,8 @@ export default function Profile({ isDone }) {
         <input type="text" value={name} maxLength="30" placeholder="Type your name" onChange={(event) => setName(event.target.value)} />
       </label>
 
+      <Account />
+
       <Daily />
 
       <h2>My progress</h2>
@@ -73,7 +75,7 @@ export default function Profile({ isDone }) {
 
       <h2>💾 Backup</h2>
       <div className="card">
-        <span>Your progress is saved on this device only. To move it to another device, download a backup and open it there.</span>
+        <span>You can also keep a copy as a file, or move progress without signing in: download a backup and open it on the other device.</span>
         <button onClick={backup}>⬇️ Download backup</button>
         <label>Restore from a backup <input type="file" accept=".json,application/json" onChange={restore} /></label>
         {message && <span role="alert">{message}</span>}
