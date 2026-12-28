@@ -2,6 +2,7 @@
 import lessons from './lessons.js'
 import shortcuts from './shortcuts.js'
 import { coding, project, theory } from './exam.js'
+import projects from './projects.js'
 
 export default {
   id: 'db', // saved progress uses this, so never change it
@@ -13,6 +14,7 @@ export default {
   lessons, // shown in this order
   easy: ['db-connect', 'db-insert', 'db-read'],
   shortcuts,
+  projects,
 
   // Leave out certificate and exam until the test questions are ready.
   certificate: {

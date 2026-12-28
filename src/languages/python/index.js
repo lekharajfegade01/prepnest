@@ -12,6 +12,7 @@ import mistakes from './mistakes.js'
 import shortcuts from './shortcuts.js'
 import computer from './computer.js'
 import { coding } from './exam.js'
+import projects from './projects.js'
 
 export default {
   id: 'python', // saved progress uses this, so never change it
@@ -46,6 +47,7 @@ export default {
     stack: 'Stage 6: Data structures and algorithms',
   },
   shortcuts,
+  projects,
 
   certificate: {
     title: 'Python Programming',

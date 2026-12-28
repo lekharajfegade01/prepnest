@@ -1,4 +1,4 @@
-export default function Sidebar({ topics, currentId, isDone, isOpen, onSelect, unlockAll, setUnlockAll }) {
+export default function Sidebar({ topics, currentId, isDone, isOpen, onSelect, unlockAll, setUnlockAll, projects, projectState }) {
   const done = topics.filter((topic) => isDone(topic.id)).length
 
   return (
@@ -14,6 +14,15 @@ export default function Sidebar({ topics, currentId, isDone, isOpen, onSelect, u
             onClick={() => onSelect(topic.id)}
           >
             {isDone(topic.id) ? '✓' : isOpen(i) ? '○' : '🔒'} {topic.title}
+          </button>
+        </div>
+      ))}
+      {projects.length > 0 && <h4>🛠️ Projects</h4>}
+      {projects.map((project) => (
+        <div key={project.id}>
+          {/* A locked one still opens, to show what to finish first. */}
+          <button className={`project:${project.id}` === currentId ? 'active' : ''} onClick={() => onSelect(`project:${project.id}`)}>
+            {projectState(project)} {project.title}
           </button>
         </div>
       ))}

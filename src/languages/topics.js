@@ -1,5 +1,5 @@
 // The lessons of every language, in learning order.
-import { languages } from './index.js'
+import { getLanguage, languages } from './index.js'
 
 // Adds the parts that a language keeps outside its lesson files.
 function complete(topic, { id, theory = {}, extras = {}, mistakes = {}, computer = {}, stages = {}, easy = [], hard = [] }) {
@@ -21,5 +21,11 @@ export const topics = languages.flatMap((language) =>
   (language.order ?? language.lessons.map((topic) => topic.id))
     .map((id) => complete(language.lessons.find((topic) => topic.id === id), language)),
 )
+
+// How many topics are still to do before a locked section opens. 0 means open.
+export function leftToOpen(id, isDone) {
+  const { requires } = getLanguage(id)
+  return requires ? topics.filter((topic) => topic.track === requires && !isDone(topic.id)).length : 0
+}
 
 export const trackNames = Object.fromEntries(languages.map((language) => [language.id, language.name]))

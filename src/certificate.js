@@ -64,6 +64,30 @@ const EMBLEMS = {
     snake(c, x + 22, y + 6, 0.68, main)
   },
   code: (c, x, y) => text(c, '</>', y + 18, `bold 52px ${MONO}`, '#fff', 110, x),
+  rocket: (c, x, y, main) => rocket(c, x, y, main),
+}
+
+// Pointing up and to the right, with a flame behind it.
+function rocket(c, x, y, main) {
+  const shape = (colour, points) => {
+    c.fillStyle = colour
+    c.beginPath()
+    c.moveTo(points[0], points[1])
+    for (let i = 2; i < points.length; i += 4) c.quadraticCurveTo(points[i], points[i + 1], points[i + 2], points[i + 3])
+    c.fill()
+  }
+  c.save()
+  c.translate(x, y)
+  c.rotate(Math.PI / 4)
+  shape(YELLOW, [-12, 24, -16, 46, 0, 60, 16, 46, 12, 24]) // flame
+  shape('#fff', [-17, 4, -38, 18, -34, 40, -20, 28, -12, 24]) // left fin
+  shape('#fff', [17, 4, 38, 18, 34, 40, 20, 28, 12, 24]) // right fin
+  shape('#fff', [0, -52, 34, -22, 14, 28, 0, 28, -14, 28, -34, -22, 0, -52]) // body
+  c.fillStyle = main
+  c.beginPath()
+  c.arc(0, -14, 9, 0, Math.PI * 2)
+  c.fill()
+  c.restore()
 }
 
 function snake(c, x, y, size, edge) {

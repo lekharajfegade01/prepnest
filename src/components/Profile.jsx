@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { topics } from '../languages/topics.js'
-import { languages } from '../languages/index.js'
+import { leftToOpen, topics } from '../languages/topics.js'
+import { projectDone } from '../projects.js'
+import { getLanguage, languages } from '../languages/index.js'
 import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
 import Daily from './Daily.jsx'
@@ -12,6 +13,7 @@ export default function Profile({ isDone }) {
   const [name, setName] = useStored('py-name', '')
   const [message, setMessage] = useState('')
   const { installed, install } = useInstall()
+  const [projectWork] = useStored('py-projects', {})
 
   function backup() {
     const data = Object.fromEntries(BACKED_UP.map((key) => [key, JSON.parse(localStorage.getItem(key))]))
@@ -49,14 +51,19 @@ export default function Profile({ isDone }) {
       <Daily />
 
       <h2>My progress</h2>
-      {languages.map(({ id: track, icon, name: title }) => {
+      {languages.map(({ id: track, icon, name: title, requires, projects = [] }) => {
         const list = topics.filter((topic) => topic.track === track)
         const done = list.filter((topic) => isDone(topic.id)).length
+        const left = leftToOpen(track, isDone)
         return (
-          <div key={track} className="card">
-            <strong>{icon} {title}: {Math.round((done / list.length) * 100)}%</strong>
+          <div key={track} className={`card ${left ? 'closed' : ''}`}>
+            <strong>{left ? '🔒' : icon} {title}: {Math.round((done / list.length) * 100)}%</strong>
             <progress value={done} max={list.length} />
             <span>{done} of {list.length} topics done</span>
+            {projects.length > 0 && (
+              <span>🛠️ {projects.filter((project) => projectDone(projectWork, project)).length} of {projects.length} {projects.length === 1 ? 'project' : 'projects'} done</span>
+            )}
+            {left > 0 && <span>Finish {left} more {getLanguage(requires).name} {left === 1 ? 'topic' : 'topics'} to open it.</span>}
           </div>
         )
       })}

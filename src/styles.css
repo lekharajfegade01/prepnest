@@ -127,6 +127,23 @@ button:active:not(:disabled) { transform: scale(.96); }
 }
 @media (max-width: 760px) { .languages button { padding: 4px 2px; white-space: nowrap; font-size: 14px; } }
 
+/* The language buttons, with the Core | Advanced switch under them. */
+.tracks { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-right: 16px; }
+.tracks .languages { margin: 0; }
+.sections { display: inline-flex; }
+.sections button { margin: 0; border-radius: 0; font-size: 13px; padding: 0 16px; }
+.sections button:first-child { border-radius: 20px 0 0 20px; }
+.sections button:last-child { border-radius: 0 20px 20px 0; }
+.topbar .sections button.active { background: #e4e9ff; border-color: #e4e9ff; color: #111522; font-weight: 700; }
+.topbar .sections button.closed { color: #8b92a8; }
+.topbar .sections button.closed.active { color: #4b5263; }
+.card.closed { background: #edeff5; color: #687089; }
+@media (max-width: 760px) {
+  .tracks { width: 100%; margin: 0; }
+  .sections button { min-height: 30px; }
+}
+@media (min-width: 1001px) { .tracks { margin-right: 6px; } .topbar .sections button { padding: 0 16px; } }
+
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 320px; }
 .calendar span { text-align: center; padding: 4px 0; border-radius: 6px; background: #edeff5; font-size: 13px; }
 .calendar .some { background: #bfe8cb; }

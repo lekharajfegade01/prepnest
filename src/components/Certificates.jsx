@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { topics } from '../languages/topics.js'
+import { leftToOpen, topics } from '../languages/topics.js'
 import { getLanguage, languages } from '../languages/index.js'
 import { drawCertificate, toPdf } from '../certificate.js'
 import { useStored } from '../useStored.js'
@@ -31,10 +31,11 @@ export default function Certificates({ name, isDone }) {
     <>
       <h2>🏆 My certificates</h2>
       <p>Finish all topics of a section, sign in, then pass its test with 80% to unlock the certificate.</p>
-      {languages.filter((language) => language.exam).map(({ id: track, name: title, exam: { project } }) => {
+      {languages.filter((language) => language.exam).map(({ id: track, name: title, requires, exam: { project } }) => {
         const list = topics.filter((topic) => topic.track === track)
         const left = list.filter((topic) => !isDone(topic.id)).length
         const exam = exams[track] ?? {}
+        const before = leftToOpen(track, isDone)
         const unlocked = exam.passed && user
         return (
           <div key={track} className="card">
@@ -56,6 +57,8 @@ export default function Certificates({ name, isDone }) {
                   <span>Type your name above to see your certificate.</span>
                 )}
               </>
+            ) : before ? (
+              <span>🔒 Finish all {getLanguage(requires).name} topics first ({before} left). Then finish the {list.length} {title} topics and pass the test.</span>
             ) : left ? (
               <span>🔒 Finish {left} more {left === 1 ? 'topic' : 'topics'}{project ? ', the final project' : ''} and the test to unlock this certificate.</span>
             ) : project && !exam.project ? (

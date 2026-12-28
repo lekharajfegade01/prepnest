@@ -6,6 +6,9 @@ import { merge, same } from './merge.js'
 // Remembers, on this device, whose progress it holds and what was last synced.
 const LINK = 'py-account'
 const CHECK_EVERY = 5000
+// The free database allows a limited number of saves a day, so changes are
+// collected for a while. Leaving the page and signing out still save at once.
+const SAVE_AT_MOST_EVERY = 30000
 const WAIT_AFTER_ERROR = 30000
 
 // checked = the account's saved data has been looked at since signing in.
@@ -67,8 +70,13 @@ async function userChanged(user) {
   await sync()
 }
 
+// A test lock or pass is not held back, so it is never left behind on one device.
+const results = (data) =>
+  Object.fromEntries(Object.entries(data?.['py-exam'] ?? {}).map(([track, exam]) => [track, [exam.lockedUntil ?? 0, exam.passed ?? null]]))
+
 let running = null
 let failedAt = 0
+let syncedAt = 0
 let deleting = false
 export function sync() {
   const { user } = state
@@ -102,6 +110,7 @@ export function sync() {
       if (!same(remote, merged)) await firebase.save(user.uid, merged)
       localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, email: user.email, data: merged, named: true }))
       failedAt = 0
+      syncedAt = Date.now()
       set({ checked: true, status: 'saved', error: '' })
     } catch {
       failedAt = Date.now()
@@ -168,9 +177,11 @@ export const useAccount = () => useSyncExternalStore(subscribe, () => state)
 export function useCloudSync() {
   useEffect(() => {
     if (read(LINK)) loadCloud()
-    const changed = () => !same(read(LINK)?.data, readLocal())
     const timer = setInterval(() => {
-      if (state.user && changed() && Date.now() - failedAt > WAIT_AFTER_ERROR) sync()
+      const last = read(LINK)?.data
+      const local = readLocal()
+      if (!state.user || same(last, local) || Date.now() - failedAt <= WAIT_AFTER_ERROR) return
+      if (Date.now() - syncedAt > SAVE_AT_MOST_EVERY || !same(results(last), results(local))) sync()
     }, CHECK_EVERY)
     // Also sync when leaving or coming back, to move work between devices.
     const visibility = () => sync()

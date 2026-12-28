@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { languages } from '../src/languages/index.js'
 import { topics } from '../src/languages/topics.js'
 import { CODING_COUNT, THEORY_COUNT, theoryPool } from '../src/exam/paper.js'
+import { outputHas } from '../src/projects.js'
 
 const cwd = mkdtempSync(join(tmpdir(), 'lessons-'))
 const runner = new URL('../src/run/runner.py', import.meta.url).pathname
@@ -17,6 +18,7 @@ const RUN = {
       cwd,
       input: stdin + '\n',
       encoding: 'utf8',
+      stdio: 'pipe', // errors come back in the thrown message instead of the screen
     }).trim(),
   sql: (code) =>
     execFileSync(
@@ -60,6 +62,23 @@ for (const language of languages) {
   }
 
   for (const { items } of language.shortcuts ?? []) for (const item of items) run(item.code)
+
+  for (const project of language.projects ?? []) {
+    if (project.after && !topics.some((topic) => topic.track === language.id && topic.stage === project.after)) fail(project.id, 'has no stage called', project.after)
+    if (project.computerOnly) continue
+    const output = (code, stdin) => {
+      try { return run(code, stdin) } catch (error) { return 'ERROR ' + error.message }
+    }
+    // Each step's code must pass its check, and the code before it must not.
+    let before = project.starter
+    for (const [i, step] of project.steps.entries()) {
+      const got = output(step.code, step.stdin)
+      if (!outputHas(got, step.expect)) fail(project.id, 'step', i + 1, JSON.stringify(got))
+      if (outputHas(output(before, step.stdin), step.expect)) fail(project.id, 'step', i + 1, 'passes before it is written')
+      before = step.code
+    }
+    if (project.demo) run(project.demo)
+  }
 
   if (!language.exam) continue
   const { coding, project } = language.exam

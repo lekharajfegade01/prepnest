@@ -5,6 +5,7 @@ import theory from './theory.js'
 import mistakes from './mistakes.js'
 import shortcuts from './shortcuts.js'
 import { coding } from './exam.js'
+import projects from './projects.js'
 
 export default {
   id: 'sql', // saved progress uses this, so never change it
@@ -30,6 +31,7 @@ export default {
     'sql-design': 'Stage 3: Creating your own tables',
   },
   shortcuts,
+  projects,
 
   certificate: {
     title: 'SQL and Databases',

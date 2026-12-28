@@ -37,7 +37,45 @@ def variables(scope):
     ]
 
 
+def use_browser_asyncio():
+    # The browser's own asyncio.run cannot wait here, so it gets a small event loop
+    # that sleeps between timers. It handles sleep and gather, but not real network calls.
+    import asyncio, time
+    from asyncio import events
+
+    class Sleeper:
+        def select(self, timeout=None):
+            if timeout is None:
+                raise RuntimeError("Nothing can wake this program up. Is it waiting for something that never happens?")
+            time.sleep(timeout)
+            return []
+
+    class Loop(asyncio.BaseEventLoop):
+        def __init__(self):
+            super().__init__()
+            self._selector = Sleeper()
+
+        def _process_events(self, event_list):
+            pass
+
+        def _write_to_self(self):
+            pass
+
+    def run_it(main, *, debug=None, loop_factory=None):
+        previous = events._get_running_loop()
+        events._set_running_loop(None)
+        try:
+            with asyncio.Runner(debug=debug, loop_factory=Loop) as runner:
+                return runner.run(main)
+        finally:
+            events._set_running_loop(previous)
+
+    asyncio.run = run_it
+
+
 def run(code, stdin, echo, trace):
+    if sys.platform == "emscripten" and "asyncio" in code:
+        use_browser_asyncio()
     lines = stdin.split("\n") if stdin else []
     steps = []
     screen = io.StringIO()

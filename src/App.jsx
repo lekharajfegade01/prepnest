@@ -10,7 +10,10 @@ import Revision from './components/Revision.jsx'
 import LastDay from './components/LastDay.jsx'
 import Profile from './components/Profile.jsx'
 import Practice from './components/Practice.jsx'
-import { topics } from './languages/topics.js'
+import LockedSection from './components/LockedSection.jsx'
+import ProjectGuide from './components/ProjectGuide.jsx'
+import { leftToOpen, topics } from './languages/topics.js'
+import { projectDone, topicsBefore } from './projects.js'
 import { getLanguage, languages } from './languages/index.js'
 import { useStored } from './useStored.js'
 import { streakOf, useActivity } from './activity.js'
@@ -35,6 +38,9 @@ export default function App() {
   const [page, setPage] = useStored('py-view', 'learn')
   const [current, setCurrent] = useStored('py-topic', {})
   const [unlockAll, setUnlockAll] = useStored('py-unlock', false)
+  // Which of a language's sections (Core or Advanced) was used last.
+  const [lastSection, setLastSection] = useStored('py-section', {})
+  const [projectWork, setProjectWork] = useStored('py-projects', {})
   const [codes, setCodes] = useState(START_CODE)
   const [stdin, setStdin] = useState('')
   const [watching, setWatching] = useState(null)
@@ -49,7 +55,34 @@ export default function App() {
   const index = Math.max(0, list.findIndex((topic) => topic.id === current[language]))
   const topic = list[index]
   const isDone = (id) => Boolean(progress[id]?.quiz && (progress[id]?.task || !topics.find((t) => t.id === id).challenge))
-  const fullPage = page !== 'learn'
+  const group = getLanguage(language).parent ?? language
+  const sections = languages.filter((item) => item.id === group || item.parent === group)
+  const left = leftToOpen(language, isDone)
+  const locked = left > 0 && page !== 'profile'
+  const fullPage = page !== 'learn' || locked
+
+  const projects = getLanguage(language).projects ?? []
+  const project = projects.find((item) => `project:${item.id}` === current[language])
+  const projectLeft = (item) => topicsBefore(item, list).filter((t) => !isDone(t.id)).length
+  const projectOpen = (item) => unlockAll || projectLeft(item) === 0
+
+  useEffect(() => {
+    if (!left) setLastSection((old) => (old[group] === language ? old : { ...old, [group]: language }))
+  }, [group, language, left])
+
+  // The big button of a language goes back to the section used last, if it is open.
+  function lastOf(id) {
+    const last = lastSection[id] ?? id
+    return leftToOpen(last, isDone) ? id : last
+  }
+
+  function continueBefore() {
+    const before = getLanguage(language).requires
+    const next = topics.find((t) => t.track === before && !isDone(t.id))
+    setCurrent((old) => ({ ...old, [before]: next?.id }))
+    open(before, 'learn')
+  }
+
   const isOpen = (i) => unlockAll || i === 0 || isDone(list[i].id) || isDone(list[i - 1].id)
 
   useEffect(() => {
@@ -91,10 +124,24 @@ export default function App() {
           <small className="author">Created by Lekharaj Fegade</small>
         </strong>
         <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
-        <div className="languages">
-          {languages.map(({ id, icon, name }) => (
-            <button key={id} className={language === id ? 'active' : ''} onClick={() => open(id, page)}>{icon} {name}</button>
-          ))}
+        <div className="tracks">
+          <div className="languages">
+            {languages.filter((item) => !item.parent).map(({ id, icon, name }) => (
+              <button key={id} className={group === id ? 'active' : ''} onClick={() => open(lastOf(id), page)}>{icon} {name}</button>
+            ))}
+          </div>
+          {sections.length > 1 && (
+            <div className="sections">
+              {sections.map(({ id, icon, short }) => {
+                const closed = leftToOpen(id, isDone) > 0
+                return (
+                  <button key={id} className={`${language === id ? 'active' : ''} ${closed ? 'closed' : ''}`} onClick={() => open(id, page)}>
+                    {id === group ? 'Core' : `${closed ? '🔒' : icon} ${short}`}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
         <div className="pages">
           {PAGES.map(([id, icon, name]) => (
@@ -113,13 +160,15 @@ export default function App() {
       >
         {!fullPage && (
           <button className="phone-only topics-toggle" onClick={() => setShowTopics(!showTopics)}>
-            {showTopics ? '✕ Close topics' : `☰ Topics: ${topic.title}`}
+            {showTopics ? '✕ Close topics' : `☰ Topics: ${project ? project.title : topic.title}`}
           </button>
         )}
         {!fullPage && (
           <Sidebar
             topics={list}
-            currentId={topic.id}
+            currentId={project ? `project:${project.id}` : topic.id}
+            projects={projects}
+            projectState={(item) => (projectDone(projectWork, item) ? '✓' : projectOpen(item) ? '○' : '🔒')}
             isDone={isDone}
             isOpen={isOpen}
             onSelect={select}
@@ -130,6 +179,8 @@ export default function App() {
         <main key={`main-${language}-${page}`}>
           {page === 'profile' ? (
             <Profile isDone={isDone} />
+          ) : locked ? (
+            <LockedSection language={language} left={left} onContinue={continueBefore} />
           ) : page === 'practice' ? (
             <Practice topics={list} progress={progress} isDone={isDone} onProgress={record} />
           ) : page === 'lastday' ? (
@@ -138,6 +189,15 @@ export default function App() {
             <Revision language={language} />
           ) : page === 'shortcuts' ? (
             <Shortcuts language={language} onWatch={setWatching} />
+          ) : project ? (
+            <ProjectGuide
+              key={project.id}
+              project={project}
+              language={language}
+              left={projectOpen(project) ? 0 : projectLeft(project)}
+              saved={projectWork[project.id] ?? {}}
+              onSave={(changes) => setProjectWork((old) => ({ ...old, [project.id]: { ...old[project.id], ...changes } }))}
+            />
           ) : (
             <Lesson
               key={topic.id}
