@@ -3,19 +3,21 @@ import CodeActions from './CodeActions.jsx'
 import Quiz from './Quiz.jsx'
 import Challenge from './Challenge.jsx'
 import Example from './Example.jsx'
+import OnComputer from './OnComputer.jsx'
 import { engineOf } from '../languages/index.js'
 
 const TABS = ['1. Learn', '2. Examples', '3. Practice', '4. Interview']
 
 export default function Lesson({ topic, progress, onProgress, onWatch, onNext, canGoNext }) {
   const [tab, setTab] = useState(0)
+  const tabs = topic.computer ? [...TABS, '5. 💻 On your computer'] : TABS
 
   return (
     <article>
       <p className="stage">{topic.stage}</p>
       <h1>{topic.title} <span className={`level ${topic.level}`}>{topic.level}</span></h1>
       <nav className="tabs">
-        {TABS.map((name, i) => (
+        {tabs.map((name, i) => (
           <button key={name} className={tab === i ? 'active' : ''} onClick={() => setTab(i)}>{name}</button>
         ))}
       </nav>
@@ -33,6 +35,7 @@ export default function Lesson({ topic, progress, onProgress, onWatch, onNext, c
       {/* Hidden, not removed, so your edits stay when you switch tabs. */}
       <div hidden={tab !== 1}>
         <p>{topic.readOnly ? 'Read these and type them on your own computer.' : 'Change anything in the code, then run it. You cannot break anything.'}</p>
+        {topic.computer && <button onClick={() => setTab(4)}>💻 How to run this on your computer</button>}
         {topic.examples.map((example) =>
           topic.readOnly ? (
             <section key={example.title} className="example">
@@ -63,6 +66,8 @@ export default function Lesson({ topic, progress, onProgress, onWatch, onNext, c
           ))}
         </>
       )}
+
+      {tab === 4 && <OnComputer guide={topic.computer} />}
 
       <footer>
         {tab < 2 ? (

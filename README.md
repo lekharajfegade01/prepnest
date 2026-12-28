@@ -22,7 +22,7 @@ Each language has its own folder in `src/languages/` (`python/`, `sql/`, `db/`).
 2. Add it to the list in `src/languages/index.js`.
 3. Run `npm run check-lessons` and `npm run build`.
 
-The buttons, lessons, practice, revision, mock interview, progress and certificates come from that list. `shortcuts`, `lastDay`, `certificate` and `exam` can be added later. `id` and topic ids must be new and never change, because saved progress uses them.
+The buttons, lessons, practice, revision, mock interview, progress and certificates come from that list. `shortcuts`, `lastDay`, `certificate`, `exam` and `computer` (install and run steps for topics the site cannot run, see `python/computer.js`) can be added later. `id` and topic ids must be new and never change, because saved progress uses them.
 
 Running code: `engine: 'python'` or `'sql'` works already. A language the browser cannot run yet also needs:
 

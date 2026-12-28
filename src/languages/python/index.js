@@ -10,6 +10,7 @@ import theory from './theory.js'
 import extras from './extras.js'
 import mistakes from './mistakes.js'
 import shortcuts from './shortcuts.js'
+import computer from './computer.js'
 import { coding } from './exam.js'
 
 export default {
@@ -34,6 +35,7 @@ export default {
   theory,
   extras,
   mistakes,
+  computer,
   easy: ['print', 'types', 'input', 'if', 'loops', 'strings', 'lists', 'tuple-set', 'dict'],
   hard: ['recursion', 'tree', 'dp', 'patterns', 'linked-list', 'heap', 'internals', 'generators'],
   stages: {
