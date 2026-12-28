@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import Lesson from './components/Lesson.jsx'
 import Terminal from './components/Terminal.jsx'
+import Resizer from './components/Resizer.jsx'
+import { SEND } from './components/CodeActions.jsx'
 import Visualizer from './components/Visualizer.jsx'
 import Shortcuts from './components/Shortcuts.jsx'
 import Revision from './components/Revision.jsx'
@@ -34,6 +36,8 @@ export default function App() {
   const [codes, setCodes] = useState(START_CODE)
   const [stdin, setStdin] = useState('')
   const [watching, setWatching] = useState(null)
+  const [terminalWidth, setTerminalWidth] = useStored('py-terminal-width', 440)
+  const [fullTerminal, setFullTerminal] = useState(false)
   const streak = streakOf(useActivity())
   // Used on phones only: the topic list and the terminal open when asked.
   const [showTopics, setShowTopics] = useState(false)
@@ -45,6 +49,17 @@ export default function App() {
   const isDone = (id) => Boolean(progress[id]?.quiz && (progress[id]?.task || !topics.find((t) => t.id === id).challenge))
   const fullPage = page !== 'learn'
   const isOpen = (i) => unlockAll || i === 0 || isDone(list[i].id) || isDone(list[i - 1].id)
+
+  useEffect(() => {
+    function receive({ detail }) {
+      setCodes((old) => ({ ...old, [language]: detail.code }))
+      setStdin(detail.stdin)
+      setShowTerminal(true)
+      document.querySelector('.terminal')?.scrollTo(0, 0)
+    }
+    window.addEventListener(SEND, receive)
+    return () => window.removeEventListener(SEND, receive)
+  }, [language])
 
   function select(id) {
     setCurrent((old) => ({ ...old, [language]: id }))
@@ -62,6 +77,7 @@ export default function App() {
     setPage(nextPage)
     setShowTopics(false)
     setShowTerminal(false)
+    setFullTerminal(false)
     window.scrollTo(0, 0)
   }
 
@@ -90,7 +106,9 @@ export default function App() {
           ))}
         </div>
       </nav>
-      <div className={`layout ${fullPage ? 'wide' : ''} ${showTopics ? 'show-topics' : ''} ${showTerminal ? 'show-terminal' : ''}`}>
+      <div className={`layout ${fullPage ? 'wide' : ''} ${showTopics ? 'show-topics' : ''} ${showTerminal ? 'show-terminal' : ''} ${fullTerminal ? 'full-terminal' : ''}`}
+        style={{ '--terminal': `${terminalWidth}px` }}
+      >
         {!fullPage && (
           <button className="phone-only topics-toggle" onClick={() => setShowTopics(!showTopics)}>
             {showTopics ? '✕ Close topics' : `☰ Topics: ${topic.title}`}
@@ -130,7 +148,10 @@ export default function App() {
             />
           )}
         </main>
+        <Resizer width={terminalWidth} setWidth={setTerminalWidth} />
         <Terminal
+          full={fullTerminal}
+          toggleFull={() => setFullTerminal(!fullTerminal)}
           key={`terminal-${language}`}
           language={language}
           code={codes[language]}

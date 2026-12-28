@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CodeActions from './CodeActions.jsx'
 import Quiz from './Quiz.jsx'
 import Challenge from './Challenge.jsx'
 import Example from './Example.jsx'
@@ -36,6 +37,7 @@ export default function Lesson({ topic, progress, onProgress, onWatch, onNext, c
             <section key={example.title} className="example">
               <h3>{example.title}</h3>
               <pre className="screen">{example.code}</pre>
+              <CodeActions code={example.code} send={false} />
             </section>
           ) : (
             <Example key={example.title} example={example} onWatch={onWatch} language={topic.track} />

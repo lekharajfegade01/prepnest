@@ -3,7 +3,7 @@ import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
 import { logActivity } from '../activity.js'
 
-export default function Terminal({ code, setCode, stdin, setStdin, onWatch, language }) {
+export default function Terminal({ code, setCode, stdin, setStdin, onWatch, language, full, toggleFull }) {
   const sql = language === 'sql'
   const [output, setOutput] = useState('')
   const [running, setRunning] = useState(false)
@@ -31,6 +31,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
         <button onClick={run} disabled={running}>▶ Run</button>
         {!sql && <button onClick={() => onWatch({ code, stdin })}>👀 Watch steps</button>}
         <button onClick={() => { setCode(''); setStdin(''); setOutput('') }}>Clear</button>
+        <button className="full-button" onClick={toggleFull}>{full ? '🗗 Small view' : '⛶ Full view'}</button>
       </header>
       {sql && (
         <div>

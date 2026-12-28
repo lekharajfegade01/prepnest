@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
 import { logActivity } from '../activity.js'
@@ -38,6 +39,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
       <button className="primary" onClick={run} disabled={running}>▶ Run</button>
       {language !== 'sql' && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
       <button onClick={reset}>↺ Reset</button>
+      <CodeActions code={code} stdin={stdin} />
       {output !== null && <pre className="screen">{output}</pre>}
     </section>
   )

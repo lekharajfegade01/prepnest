@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
 import { logActivity } from '../activity.js'
@@ -41,6 +42,7 @@ export default function Challenge({ challenge, passed, onPass, language }) {
       <p className="task">{challenge.task}</p>
       <CodeEditor label="Your answer" value={code} onChange={setCode} onRun={check} />
       <button className="primary" onClick={check} disabled={checking}>Check my answer</button>
+      <CodeActions code={code} stdin={challenge.tests[0]?.stdin} />
       {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}
       <details>
         <summary>Need a hint?</summary>
@@ -49,6 +51,7 @@ export default function Challenge({ challenge, passed, onPass, language }) {
       <details>
         <summary>Show one solution</summary>
         <pre className="code">{challenge.solution}</pre>
+        <CodeActions code={challenge.solution} stdin={challenge.tests[0]?.stdin} />
       </details>
     </div>
   )
