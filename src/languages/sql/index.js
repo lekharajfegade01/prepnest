@@ -34,6 +34,17 @@ export default {
   certificate: {
     title: 'SQL and Databases',
     skills: 'Queries · Joins · Grouping · Subqueries · Table design · Views · Indexes',
+    look: {
+      main: '#0f766e',
+      accent: '#c2710c',
+      emblem: 'database', // see EMBLEMS in src/certificate.js
+      label: 'SQL',
+      art: [
+        ['SELECT skill', 'FROM learner', 'WHERE ready = 1;'],
+        ['id | skill', '---+---------', ' 1 | joins'],
+      ],
+      codeLine: (name) => `SELECT result FROM test WHERE name = '${name.replaceAll("'", "''")}';  -- PASSED`,
+    },
   },
   exam: { coding },
 

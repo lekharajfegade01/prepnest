@@ -18,6 +18,17 @@ export default {
   certificate: {
     title: 'Database Programming with Python and SQL',
     skills: 'Create, read, update and delete · Safe queries · Transactions',
+    look: {
+      main: '#6d28d9',
+      accent: '#c2710c',
+      emblem: 'link', // see EMBLEMS in src/certificate.js
+      label: 'PY + SQL',
+      art: [
+        ['import sqlite3', 'conn = sqlite3', '  .connect("me.db")'],
+        ['conn.execute(sql,', '             values)', 'conn.commit()'],
+      ],
+      codeLine: (name) => `db.execute("INSERT INTO passed VALUES (?)", ("${name.replaceAll('"', "'")}",))`,
+    },
   },
   exam: {
     coding, // at least 3

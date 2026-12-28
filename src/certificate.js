@@ -1,45 +1,195 @@
 // Draws the certificate on a canvas, so it can be saved as a picture.
+// Each language gives its own `look`: colours, emblem and code (see src/languages/).
 const W = 1600
 const H = 1131 // same shape as A4 paper, sideways
 const SERIF = 'Georgia, "Times New Roman", serif'
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 const INK = '#1e293b'
 const GREY = '#64748b'
-const BLUE = '#1d4ed8'
-const GOLD = '#b8860b'
+const PAPER = '#fffdf7'
+const YELLOW = '#ffd43b'
+
+// Used when a language has no look of its own yet.
+const PLAIN = { main: '#1d4ed8', accent: '#b8860b', emblem: 'code', label: 'CODE', art: [[], []] }
 
 // `sample` marks the picture shown while the certificate is still locked.
-export function drawCertificate({ name, course, skills, count, score, date, sample = false }) {
+export function drawCertificate({ name, course, skills, look = PLAIN, count, score, date, sample = false }) {
+  const { main, accent, emblem, label, art, codeLine } = look
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
   const c = canvas.getContext('2d')
 
-  c.fillStyle = '#fffdf7'
+  c.fillStyle = PAPER
   c.fillRect(0, 0, W, H)
-  frame(c, 34, GOLD, 10)
-  frame(c, 56, BLUE, 2)
-  for (const [x, y] of [[56, 56], [W - 56, 56], [56, H - 56], [W - 56, H - 56]]) diamond(c, x, y, 16)
+  frame(c, 30, main, 16)
+  frame(c, 56, accent, 3)
+  for (const [x, y] of [[56, 56], [W - 56, 56], [56, H - 56], [W - 56, H - 56]]) diamond(c, x, y, 18, accent)
+  corner(c, art[0], 'left', main)
+  corner(c, art[1], 'right', main)
 
-  text(c, 'PrepNest', 170, `bold 46px ${SANS}`, BLUE)
-  text(c, 'Certificate of Completion', 285, `bold 82px ${SERIF}`, INK)
-  c.fillStyle = GOLD
-  c.fillRect(W / 2 - 130, 322, 260, 4)
-  text(c, 'This certifies that', 405, `italic 34px ${SERIF}`, GREY)
-  text(c, name, 520, `bold 86px ${SERIF}`, BLUE, 1300)
+  badge(c, W / 2, 160, main, accent)
+  EMBLEMS[emblem](c, W / 2, 160, main)
+
+  text(c, 'PrepNest', 272, `bold 34px ${SANS}`, main)
+  text(c, 'Certificate of Completion', 350, `bold 72px ${SERIF}`, INK)
+  c.fillStyle = accent
+  c.fillRect(W / 2 - 130, 375, 260, 5)
+  text(c, 'This certifies that', 435, `italic 32px ${SERIF}`, GREY)
+  text(c, name, 530, `bold 84px ${SERIF}`, main, 1300)
   c.fillStyle = '#cbd5e1'
-  c.fillRect(300, 552, W - 600, 2)
-  text(c, 'has completed all topics and passed the final test of', 625, `34px ${SERIF}`, GREY)
-  text(c, course, 710, `bold 58px ${SERIF}`, INK, 1300)
-  text(c, `${count} topics · Test score: ${score}`, 758, `28px ${SANS}`, GREY)
-  text(c, `Skills: ${skills}`, 800, `24px ${SANS}`, INK, 1300)
+  c.fillRect(300, 558, W - 600, 2)
+  text(c, 'has completed all topics and passed the final test of', 615, `32px ${SERIF}`, GREY)
+  text(c, course, 682, `bold 54px ${SERIF}`, INK, 1300)
+  text(c, `${count} topics · Test score: ${score}`, 726, `26px ${SANS}`, GREY)
+  chips(c, skills.split(' · '), 776, main)
+  if (codeLine) codeBox(c, codeLine(name), 838)
 
-  seal(c, W / 2, 915)
+  seal(c, W / 2, 952, main, accent, label)
   signature(c, 370, date, 'Date')
   signature(c, W - 370, 'Lekharaj Fegade', 'Creator of PrepNest')
-  text(c, 'A self-study completion certificate from PrepNest. Not an accredited qualification.', H - 82, `22px ${SANS}`, GREY)
+  text(c, 'A self-study completion certificate from PrepNest. Not an accredited qualification.', 1054, `21px ${SANS}`, GREY)
   if (sample) watermark(c)
   return canvas
+}
+
+// The pictures at the top. All are drawn here, so no one else's logo is used.
+const EMBLEMS = {
+  snake: (c, x, y, main) => snake(c, x, y, 1, main),
+  database: (c, x, y, main) => database(c, x, y, 1, main),
+  // A snake beside a database: Python working with data.
+  link: (c, x, y, main) => {
+    database(c, x - 16, y, 0.82, main)
+    snake(c, x + 22, y + 6, 0.68, main)
+  },
+  code: (c, x, y) => text(c, '</>', y + 18, `bold 52px ${MONO}`, '#fff', 110, x),
+}
+
+function snake(c, x, y, size, edge) {
+  c.save()
+  c.translate(x, y)
+  c.scale(size, size)
+  c.lineCap = 'round'
+  const body = () => {
+    c.beginPath()
+    c.moveTo(-36, 36)
+    c.bezierCurveTo(8, 52, 46, 28, 14, 8)
+    c.bezierCurveTo(-20, -12, -42, -18, -26, -34)
+    c.bezierCurveTo(-14, -46, 6, -44, 16, -36)
+    c.stroke()
+  }
+  // A dark edge keeps the snake clear where it crosses the database.
+  c.strokeStyle = edge
+  c.lineWidth = 26
+  body()
+  c.strokeStyle = YELLOW
+  c.lineWidth = 17
+  body()
+  c.fillStyle = YELLOW
+  c.beginPath()
+  c.ellipse(24, -34, 19, 13, 0, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = INK
+  c.beginPath()
+  c.arc(29, -38, 3.5, 0, Math.PI * 2)
+  c.fill()
+  c.strokeStyle = '#f87171'
+  c.lineWidth = 3
+  c.beginPath()
+  c.moveTo(43, -32)
+  c.lineTo(51, -32)
+  c.lineTo(57, -37)
+  c.moveTo(51, -32)
+  c.lineTo(57, -27)
+  c.stroke()
+  c.restore()
+}
+
+function database(c, x, y, size, gap) {
+  c.save()
+  c.translate(x, y)
+  c.scale(size, size)
+  c.fillStyle = '#fff'
+  c.beginPath()
+  c.moveTo(-36, -30)
+  c.lineTo(-36, 30)
+  c.ellipse(0, 30, 36, 13, 0, Math.PI, 0, true)
+  c.lineTo(36, -30)
+  c.ellipse(0, -30, 36, 13, 0, 0, Math.PI, true)
+  c.fill()
+  // The lines between the discs.
+  c.strokeStyle = gap
+  c.lineWidth = 5
+  for (const level of [-30, -10, 10]) {
+    c.beginPath()
+    c.ellipse(0, level, 36, 13, 0, 0, Math.PI)
+    c.stroke()
+  }
+  c.restore()
+}
+
+function badge(c, x, y, main, accent) {
+  c.fillStyle = main
+  c.beginPath()
+  c.arc(x, y, 72, 0, Math.PI * 2)
+  c.fill()
+  c.strokeStyle = accent
+  c.lineWidth = 6
+  c.beginPath()
+  c.arc(x, y, 80, 0, Math.PI * 2)
+  c.stroke()
+}
+
+// A few faint lines of code in a top corner.
+function corner(c, lines, side, color) {
+  c.save()
+  c.font = `20px ${MONO}`
+  c.fillStyle = color
+  c.globalAlpha = 0.5
+  c.textAlign = 'left'
+  const width = Math.max(0, ...lines.map((line) => c.measureText(line).width))
+  lines.forEach((line, i) => c.fillText(line, side === 'left' ? 96 : W - 96 - width, 116 + i * 30))
+  c.restore()
+}
+
+// The skills as a row of small rounded labels.
+function chips(c, skills, y, color) {
+  const gap = 12
+  let size = 22
+  let widths
+  do {
+    c.font = `600 ${size}px ${SANS}`
+    widths = skills.map((skill) => c.measureText(skill).width + 32)
+    size -= 1
+  } while (widths.reduce((sum, width) => sum + width + gap, -gap) > 1350 && size > 12)
+  let x = (W - widths.reduce((sum, width) => sum + width + gap, -gap)) / 2
+  skills.forEach((skill, i) => {
+    c.save()
+    c.globalAlpha = 0.1
+    c.fillStyle = color
+    pill(c, x, y - 21, widths[i], 42, 21)
+    c.restore()
+    c.fillStyle = color
+    c.textAlign = 'center'
+    c.fillText(skill, x + widths[i] / 2, y + 8)
+    x += widths[i] + gap
+  })
+}
+
+// The learner's name inside one line of real code.
+function codeBox(c, line, y) {
+  c.font = `22px ${MONO}`
+  const width = Math.min(c.measureText(line).width, 1200)
+  c.fillStyle = INK
+  pill(c, (W - width) / 2 - 24, y - 24, width + 48, 48, 10)
+  text(c, line, y + 7, `22px ${MONO}`, '#a7f3d0', width)
+}
+
+function pill(c, x, y, width, height, radius) {
+  c.beginPath()
+  c.roundRect(x, y, width, height, radius)
+  c.fill()
 }
 
 function watermark(c) {
@@ -68,8 +218,8 @@ function frame(c, inset, color, width) {
   c.strokeRect(inset, inset, W - inset * 2, H - inset * 2)
 }
 
-function diamond(c, x, y, size) {
-  c.fillStyle = GOLD
+function diamond(c, x, y, size, color) {
+  c.fillStyle = color
   c.beginPath()
   c.moveTo(x, y - size)
   c.lineTo(x + size, y)
@@ -78,29 +228,29 @@ function diamond(c, x, y, size) {
   c.fill()
 }
 
-function seal(c, x, y) {
-  c.fillStyle = GOLD
+function seal(c, x, y, main, accent, label) {
+  c.fillStyle = accent
   c.beginPath()
   for (let i = 0; i < 60; i++) {
     const angle = (i * Math.PI) / 30
-    const radius = i % 2 ? 92 : 80
+    const radius = i % 2 ? 76 : 66
     c.lineTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle))
   }
   c.fill()
-  c.strokeStyle = '#fffdf7'
-  c.lineWidth = 3
+  c.fillStyle = main
   c.beginPath()
-  c.arc(x, y, 64, 0, Math.PI * 2)
-  c.stroke()
-  text(c, '★', y - 4, `44px ${SANS}`, '#fffdf7', 100, x)
-  text(c, 'COMPLETED', y + 32, `bold 17px ${SANS}`, '#fffdf7', 110, x)
+  c.arc(x, y, 55, 0, Math.PI * 2)
+  c.fill()
+  text(c, '★', y - 14, `30px ${SANS}`, '#fff', 90, x)
+  text(c, label, y + 12, `bold 19px ${SANS}`, '#fff', 94, x)
+  text(c, 'PASSED', y + 34, `bold 15px ${SANS}`, YELLOW, 90, x)
 }
 
 function signature(c, x, value, label) {
-  text(c, value, 915, `italic 36px ${SERIF}`, INK, 360, x)
+  text(c, value, 950, `italic 36px ${SERIF}`, INK, 360, x)
   c.fillStyle = INK
-  c.fillRect(x - 180, 935, 360, 2)
-  text(c, label, 975, `24px ${SANS}`, GREY, 360, x)
+  c.fillRect(x - 180, 968, 360, 2)
+  text(c, label, 1004, `23px ${SANS}`, GREY, 360, x)
 }
 
 // A one-page A4 PDF that holds the certificate picture.

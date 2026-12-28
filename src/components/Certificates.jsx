@@ -78,10 +78,10 @@ export default function Certificates({ name, isDone }) {
 
 // Shows what the learner is working towards.
 function Locked({ name, track, count }) {
-  const { title, skills } = getLanguage(track).certificate
+  const { title, skills, look } = getLanguage(track).certificate
   const src = useMemo(
-    () => drawCertificate({ name: name || 'Your Name', course: title, skills, count, score: 'yours', date: 'Your pass date', sample: true }).toDataURL('image/png'),
-    [name, title, skills, count],
+    () => drawCertificate({ name: name || 'Your Name', course: title, skills, look, count, score: 'yours', date: 'Your pass date', sample: true }).toDataURL('image/png'),
+    [name, title, skills, look, count],
   )
   return (
     <figure className="locked">
@@ -95,10 +95,10 @@ function Locked({ name, track, count }) {
 
 function Certificate({ track, count, passed }) {
   const { name, score, at } = passed
-  const { title, skills } = getLanguage(track).certificate
+  const { title, skills, look } = getLanguage(track).certificate
   const canvas = useMemo(
-    () => drawCertificate({ name, course: title, skills, count, score: `${score} of ${TOTAL}`, date: niceDate(at) }),
-    [name, score, at, title, skills, count],
+    () => drawCertificate({ name, course: title, skills, look, count, score: `${score} of ${TOTAL}`, date: niceDate(at) }),
+    [name, score, at, title, skills, look, count],
   )
   const src = useMemo(() => canvas.toDataURL('image/png'), [canvas])
 

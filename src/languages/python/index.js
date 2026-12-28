@@ -48,6 +48,17 @@ export default {
   certificate: {
     title: 'Python Programming',
     skills: 'Python basics · Functions · OOP · Data structures · Algorithms · APIs · Testing',
+    look: {
+      main: '#1f4e8c',
+      accent: '#d99a00',
+      emblem: 'snake', // see EMBLEMS in src/certificate.js
+      label: 'PYTHON',
+      art: [
+        ['def learn(topic):', '    practise(topic)', '    return "ready"'],
+        ['for skill in skills:', '    print("✓", skill)', '# keep going'],
+      ],
+      codeLine: (name) => `>>> print("Well done, ${name.replaceAll('"', "'")}!")`,
+    },
   },
   exam: { coding },
 
