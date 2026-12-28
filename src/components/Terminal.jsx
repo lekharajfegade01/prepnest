@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
+import { logActivity } from '../activity.js'
 
 export default function Terminal({ code, setCode, stdin, setStdin, onWatch, language }) {
   const sql = language === 'sql'
@@ -11,6 +12,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
     if (running) return
     setRunning(true)
     setOutput('Running... (the first run takes a few seconds)')
+    logActivity()
     const result = await runPython(code, { stdin, language, mode: 'keep' })
     setOutput(result.output || '(no output)')
     setRunning(false)

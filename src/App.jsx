@@ -10,6 +10,7 @@ import Profile from './components/Profile.jsx'
 import Practice from './components/Practice.jsx'
 import { topics } from './topics/index.js'
 import { useStored } from './useStored.js'
+import { streakOf, useActivity } from './activity.js'
 
 const LANGUAGES = [['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']]
 const PAGES = [
@@ -33,6 +34,7 @@ export default function App() {
   const [codes, setCodes] = useState(START_CODE)
   const [stdin, setStdin] = useState('')
   const [watching, setWatching] = useState(null)
+  const streak = streakOf(useActivity())
   // Used on phones only: the topic list and the terminal open when asked.
   const [showTopics, setShowTopics] = useState(false)
   const [showTerminal, setShowTerminal] = useState(false)
@@ -67,6 +69,7 @@ export default function App() {
     <>
       <nav className="topbar">
         <strong>PrepNest: Python &amp; SQL Interview Prep</strong>
+        <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
         <div className="languages">
           {LANGUAGES.map(([id, name]) => (
             <button key={id} className={language === id ? 'active' : ''} onClick={() => open(id, page)}>{name}</button>

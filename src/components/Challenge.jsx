@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
+import { logActivity } from '../activity.js'
 
 const clean = (text) => text.split('\n').map((line) => line.trimEnd()).join('\n').trim()
 
@@ -13,6 +14,7 @@ export default function Challenge({ challenge, passed, onPass, language }) {
     if (checking) return
     setChecking(true)
     setMessage({ text: 'Checking...' })
+    logActivity()
     for (const test of challenge.tests) {
       const options = { stdin: test.stdin, echo: false, language }
       // For SQL, the right answer is whatever the solution returns.

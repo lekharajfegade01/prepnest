@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { logActivity } from '../activity.js'
 
 export default function Quiz({ questions, passed, onPass }) {
   const [answers, setAnswers] = useState({})
 
   function choose(question, option) {
     const next = { ...answers, [question]: option }
+    // Count a question once, when it is first answered correctly.
+    if (option === questions[question].answer && answers[question] !== option) logActivity()
     setAnswers(next)
     if (questions.every((q, i) => next[i] === q.answer)) onPass()
   }

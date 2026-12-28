@@ -126,3 +126,13 @@ button:active:not(:disabled) { transform: scale(.96); }
   .languages button { flex: 1; }
 }
 @media (max-width: 760px) { .languages button { padding: 4px 2px; white-space: nowrap; font-size: 14px; } }
+
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 320px; }
+.calendar span { text-align: center; padding: 4px 0; border-radius: 6px; background: #edeff5; font-size: 13px; }
+.calendar .some { background: #bfe8cb; }
+.calendar .full { background: #2f9e55; color: #fff; font-weight: 700; }
+.topbar .streak { order: 2; margin-left: auto; border-radius: 20px; }
+@media (max-width: 760px) {
+  .topbar strong { width: auto; margin-right: auto; font-size: 14px; }
+  .topbar .streak { order: 0; margin: 0; }
+}

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { topics } from '../topics/index.js'
 import { useStored } from '../useStored.js'
 import { useInstall } from '../pwa/install.js'
+import Daily from './Daily.jsx'
 
-const SAVED = ['py-name', 'py-progress', 'py-lastday', 'py-unlock']
+const SAVED = ['py-name', 'py-progress', 'py-lastday', 'py-unlock', 'py-activity', 'py-goal']
 
 export default function Profile({ isDone }) {
   const [name, setName] = useStored('py-name', '')
@@ -40,6 +41,8 @@ export default function Profile({ isDone }) {
         Your name
         <input type="text" value={name} maxLength="30" placeholder="Type your name" onChange={(event) => setName(event.target.value)} />
       </label>
+
+      <Daily />
 
       <h2>My progress</h2>
       {[['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']].map(([track, title]) => {

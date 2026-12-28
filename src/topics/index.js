@@ -8,29 +8,30 @@ import sql from './07-sql.js'
 import jobSkills from './08-job-skills.js'
 import sqlMore from './09-sql-more.js'
 import pythonSql from './10-python-sql.js'
+import more from './11-more.js'
 import mistakes from './mistakes.js'
 import extras from './extras.js'
 import theory from './theory.js'
 
-const all = [...basics, ...flow, ...collections, ...functions, ...advanced, ...interview, ...sql, ...jobSkills, ...sqlMore, ...pythonSql]
+const all = [...basics, ...flow, ...collections, ...functions, ...advanced, ...interview, ...sql, ...jobSkills, ...sqlMore, ...pythonSql, ...more]
 
 // The learning order for Python. A new topic must be added here too.
 const pythonOrder = [
   'print', 'types', 'input',
   'if', 'loops', 'strings',
   'lists', 'tuple-set', 'dict',
-  'functions', 'comprehension', 'errors', 'files',
+  'functions', 'comprehension', 'errors', 'files', 'regex', 'dates',
   'classes', 'inheritance', 'encapsulation', 'generators',
   'bigo', 'recursion', 'stack', 'queue', 'linked-list', 'tree', 'heap', 'searching', 'patterns', 'dp', 'coding-questions',
   'mutability', 'internals',
-  'apis', 'testing', 'git', 'fastapi',
+  'venv', 'apis', 'testing', 'git', 'fastapi',
 ]
 
 const sqlOrder = [
   'sql-select', 'sql-where', 'sql-order',
   'sql-group', 'sql-join', 'sql-subquery',
   'sql-create', 'sql-change', 'sql-alter', 'sql-design',
-  'sql-case', 'sql-union', 'sql-views', 'sql-interview',
+  'sql-case', 'sql-union', 'sql-views', 'sql-cte', 'sql-index', 'sql-procedures', 'sql-interview',
 ]
 
 const dbOrder = pythonSql.map((topic) => topic.id)

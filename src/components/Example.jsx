@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { runPython } from '../python/runner.js'
+import { logActivity } from '../activity.js'
 
 export default function Example({ example, onWatch, language = 'python' }) {
   const [code, setCode] = useState(example.code)
@@ -12,6 +13,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
     if (running) return
     setRunning(true)
     setOutput('Running...')
+    logActivity()
     const result = await runPython(code, { stdin, language })
     setOutput(result.output || '(no output)')
     setRunning(false)
