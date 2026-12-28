@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { topics } from '../src/topics/index.js'
 import shortcuts from '../src/topics/shortcuts.js'
 import sqlShortcuts from '../src/topics/sql-shortcuts.js'
+import dbShortcuts from '../src/topics/db-shortcuts.js'
 
 const cwd = mkdtempSync(join(tmpdir(), 'lessons-'))
 const run = (code, stdin = '', quiet = true) =>
@@ -43,7 +44,7 @@ for (const topic of topics) {
     }
   }
 }
-for (const { items } of shortcuts) for (const item of items) run(item.code)
+for (const { items } of [...shortcuts, ...dbShortcuts]) for (const item of items) run(item.code)
 for (const { items } of sqlShortcuts) for (const item of items) runSql(item.code)
 console.log(`${topics.length} topics checked, ${failures} failures`)
 process.exit(failures ? 1 : 0)

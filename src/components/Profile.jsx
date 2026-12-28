@@ -42,7 +42,7 @@ export default function Profile({ isDone }) {
       </label>
 
       <h2>My progress</h2>
-      {[['python', '🐍 Python'], ['sql', '🗄️ SQL']].map(([track, title]) => {
+      {[['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']].map(([track, title]) => {
         const list = topics.filter((topic) => topic.track === track)
         const done = list.filter((topic) => isDone(topic.id)).length
         return (

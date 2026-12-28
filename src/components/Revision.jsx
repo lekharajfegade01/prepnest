@@ -1,33 +1,26 @@
 import { useState } from 'react'
-import { topics } from '../topics/index.js'
+import { topics, trackNames } from '../topics/index.js'
 
 const questions = topics.flatMap((topic) =>
   topic.interview.map(([question, answer]) => ({ question, answer, title: topic.title, track: topic.track })),
 )
 
-export default function Revision() {
-  const [track, setTrack] = useState('all')
-  const [number, setNumber] = useState(() => Math.floor(Math.random() * questions.length))
+export default function Revision({ language }) {
+  const cards = questions.filter((q) => q.track === language)
+  const [number, setNumber] = useState(() => Math.floor(Math.random() * cards.length))
   const [show, setShow] = useState(false)
-  const card = questions[number]
+  const card = cards[number]
 
-  function next(chosen = track) {
-    const choices = questions
-      .map((q, i) => i)
-      .filter((i) => i !== number && (chosen === 'all' || questions[i].track === chosen))
-    setNumber(choices[Math.floor(Math.random() * choices.length)])
+  function next() {
+    // Jump ahead by 1 or more, so the same question never comes twice in a row.
+    setNumber((number + 1 + Math.floor(Math.random() * (cards.length - 1))) % cards.length)
     setShow(false)
   }
 
   return (
     <article>
-      <h1>🎯 Revision</h1>
+      <h1>🎯 {trackNames[language]} revision</h1>
       <p>A random interview question. Answer out loud, then check.</p>
-      <nav className="tabs">
-        {[['all', 'Both'], ['python', 'Python'], ['sql', 'SQL']].map(([id, name]) => (
-          <button key={id} className={track === id ? 'active' : ''} onClick={() => { setTrack(id); next(id) }}>{name}</button>
-        ))}
-      </nav>
       <section className="example">
         <p className="stage">{card.title}</p>
         <h2>{card.question}</h2>

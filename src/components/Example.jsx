@@ -34,7 +34,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
         </label>
       )}
       <button className="primary" onClick={run} disabled={running}>▶ Run</button>
-      {language === 'python' && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
+      {language !== 'sql' && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
       <button onClick={reset}>↺ Reset</button>
       {output !== null && <pre className="screen">{output}</pre>}
     </section>

@@ -7,22 +7,27 @@ import Shortcuts from './components/Shortcuts.jsx'
 import Revision from './components/Revision.jsx'
 import LastDay from './components/LastDay.jsx'
 import Profile from './components/Profile.jsx'
+import Practice from './components/Practice.jsx'
 import { topics } from './topics/index.js'
 import { useStored } from './useStored.js'
 
+const LANGUAGES = [['python', '🐍 Python'], ['sql', '🗄️ SQL'], ['db', '🔗 Python + SQL']]
 const PAGES = [
-  ['python', '🐍', 'Python'],
-  ['sql', '🗄️', 'SQL'],
+  ['learn', '📖', 'Learn'],
+  ['practice', '📝', 'Practice'],
   ['shortcuts', '⚡', 'Shortcuts'],
   ['revision', '🎯', 'Revision'],
   ['lastday', '🔥', '1 day before'],
   ['profile', '👤', 'Me'],
 ]
-const START_CODE = { python: 'print("Hello, Python!")', sql: 'SELECT * FROM students;' }
+const START_CODE = { python: 'print("Hello, Python!")', sql: 'SELECT * FROM students;',
+  db: 'import sqlite3\n\nconn = sqlite3.connect(":memory:")\nconn.execute("CREATE TABLE t (name TEXT)")\nconn.execute("INSERT INTO t VALUES (?)", ("Asha",))\nprint(conn.execute("SELECT * FROM t").fetchall())' }
 
 export default function App() {
   const [progress, setProgress] = useStored('py-progress', {})
-  const [page, setPage] = useStored('py-page', 'python')
+  // Python and SQL are separate: every page shows only the chosen one.
+  const [language, setLanguage] = useStored('py-language', 'python')
+  const [page, setPage] = useStored('py-view', 'learn')
   const [current, setCurrent] = useStored('py-topic', {})
   const [unlockAll, setUnlockAll] = useStored('py-unlock', false)
   const [codes, setCodes] = useState(START_CODE)
@@ -32,12 +37,11 @@ export default function App() {
   const [showTopics, setShowTopics] = useState(false)
   const [showTerminal, setShowTerminal] = useState(false)
 
-  const language = page === 'sql' ? 'sql' : 'python'
   const list = topics.filter((topic) => topic.track === language)
   const index = Math.max(0, list.findIndex((topic) => topic.id === current[language]))
   const topic = list[index]
   const isDone = (id) => Boolean(progress[id]?.quiz && (progress[id]?.task || !topics.find((t) => t.id === id).challenge))
-  const fullPage = ['shortcuts', 'revision', 'lastday', 'profile'].includes(page)
+  const fullPage = page !== 'learn'
   const isOpen = (i) => unlockAll || i === 0 || isDone(list[i].id) || isDone(list[i - 1].id)
 
   function select(id) {
@@ -47,20 +51,33 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
-  function record(part) {
-    setProgress((old) => ({ ...old, [topic.id]: { ...old[topic.id], [part]: true } }))
+  function record(id, part) {
+    setProgress((old) => ({ ...old, [id]: { ...old[id], [part]: true } }))
+  }
+
+  function open(nextLanguage, nextPage) {
+    setLanguage(nextLanguage)
+    setPage(nextPage)
+    setShowTopics(false)
+    setShowTerminal(false)
+    window.scrollTo(0, 0)
   }
 
   return (
     <>
       <nav className="topbar">
         <strong>PrepNest: Python &amp; SQL Interview Prep</strong>
+        <div className="languages">
+          {LANGUAGES.map(([id, name]) => (
+            <button key={id} className={language === id ? 'active' : ''} onClick={() => open(id, page)}>{name}</button>
+          ))}
+        </div>
         <div className="pages">
           {PAGES.map(([id, icon, name]) => (
             <button
               key={id}
               className={page === id ? 'active' : ''}
-              onClick={() => { setPage(id); setShowTopics(false); setShowTerminal(false); window.scrollTo(0, 0) }}
+              onClick={() => open(language, id)}
             >
               <span className="icon">{icon}</span> <span>{name}</span>
             </button>
@@ -84,21 +101,23 @@ export default function App() {
             setUnlockAll={setUnlockAll}
           />
         )}
-        <main key={`main-${page}`}>
+        <main key={`main-${language}-${page}`}>
           {page === 'profile' ? (
             <Profile isDone={isDone} />
+          ) : page === 'practice' ? (
+            <Practice topics={list} progress={progress} isDone={isDone} onProgress={record} />
           ) : page === 'lastday' ? (
-            <LastDay onWatch={setWatching} />
+            <LastDay language={language} onWatch={setWatching} />
           ) : page === 'revision' ? (
-            <Revision />
+            <Revision language={language} />
           ) : page === 'shortcuts' ? (
-            <Shortcuts onWatch={setWatching} />
+            <Shortcuts language={language} onWatch={setWatching} />
           ) : (
             <Lesson
               key={topic.id}
               topic={topic}
               progress={progress[topic.id] ?? {}}
-              onProgress={record}
+              onProgress={(part) => record(topic.id, part)}
               onWatch={setWatching}
               onNext={() => select(list[index + 1].id)}
               canGoNext={index < list.length - 1 && isOpen(index + 1)}

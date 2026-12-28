@@ -25,7 +25,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
   return (
     <section className="terminal" id="terminal">
       <header>
-        <strong>{sql ? 'SQL terminal' : 'Python terminal'}</strong>
+        <strong>{sql ? 'SQL terminal' : language === 'db' ? 'Python + SQL terminal' : 'Python terminal'}</strong>
         <button onClick={run} disabled={running}>▶ Run</button>
         {!sql && <button onClick={() => onWatch({ code, stdin })}>👀 Watch steps</button>}
         <button onClick={() => { setCode(''); setStdin(''); setOutput('') }}>Clear</button>

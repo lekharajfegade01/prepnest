@@ -24,7 +24,7 @@ export default function Lesson({ topic, progress, onProgress, onWatch, onNext, c
           <p className="definition"><strong>Definition:</strong> {topic.definition}</p>
           {topic.explain.map((text, i) => <p key={i}>{text}</p>)}
           {topic.mistake && <p className="mistake"><strong>Common mistake:</strong> {topic.mistake}</p>}
-          {topic.track === 'python' && !topic.readOnly && <button onClick={() => onWatch(topic.examples[0])}>👀 See it happen, step by step</button>}
+          {topic.track !== 'sql' && !topic.readOnly && <button onClick={() => onWatch(topic.examples[0])}>👀 See it happen, step by step</button>}
         </>
       )}
 

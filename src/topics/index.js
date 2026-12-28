@@ -7,11 +7,12 @@ import interview from './06-interview.js'
 import sql from './07-sql.js'
 import jobSkills from './08-job-skills.js'
 import sqlMore from './09-sql-more.js'
+import pythonSql from './10-python-sql.js'
 import mistakes from './mistakes.js'
 import extras from './extras.js'
 import theory from './theory.js'
 
-const all = [...basics, ...flow, ...collections, ...functions, ...advanced, ...interview, ...sql, ...jobSkills, ...sqlMore]
+const all = [...basics, ...flow, ...collections, ...functions, ...advanced, ...interview, ...sql, ...jobSkills, ...sqlMore, ...pythonSql]
 
 // The learning order for Python. A new topic must be added here too.
 const pythonOrder = [
@@ -32,8 +33,12 @@ const sqlOrder = [
   'sql-case', 'sql-union', 'sql-views', 'sql-interview',
 ]
 
+const dbOrder = pythonSql.map((topic) => topic.id)
+
+export const trackNames = { python: 'Python', sql: 'SQL', db: 'Python + SQL' }
+
 const hard = ['recursion', 'tree', 'dp', 'patterns', 'linked-list', 'heap', 'internals', 'generators', 'sql-subquery', 'sql-interview']
-const easy = ['print', 'types', 'input', 'if', 'loops', 'strings', 'lists', 'tuple-set', 'dict', 'sql-select', 'sql-where', 'sql-order', 'sql-create']
+const easy = ['print', 'types', 'input', 'if', 'loops', 'strings', 'lists', 'tuple-set', 'dict', 'sql-select', 'sql-where', 'sql-order', 'sql-create', 'db-connect', 'db-insert', 'db-read']
 
 const stageNames = {
   classes: 'Stage 5: Object oriented programming',
@@ -51,7 +56,7 @@ function complete(topic) {
     ...topic,
     ...theory[topic.id],
     track: topic.track ?? 'python',
-    mistake: mistakes[topic.id],
+    mistake: mistakes[topic.id] ?? topic.mistake,
     level: hard.includes(topic.id) ? 'Hard' : easy.includes(topic.id) ? 'Easy' : 'Medium',
     stage: stageNames[topic.id] ?? topic.stage,
     analogy: extra?.analogy ?? topic.analogy,
@@ -59,4 +64,4 @@ function complete(topic) {
   }
 }
 
-export const topics = [...pythonOrder, ...sqlOrder].map((id) => complete(all.find((t) => t.id === id)))
+export const topics = [...pythonOrder, ...sqlOrder, ...dbOrder].map((id) => complete(all.find((t) => t.id === id)))

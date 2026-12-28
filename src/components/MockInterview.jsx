@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { topics } from '../topics/index.js'
+import { topics, trackNames } from '../topics/index.js'
 
 const SECONDS = 90
 
@@ -10,7 +10,7 @@ function pick(track, count) {
   return all.sort(() => Math.random() - 0.5).slice(0, count)
 }
 
-export default function MockInterview() {
+export default function MockInterview({ language }) {
   const [questions, setQuestions] = useState(null)
   const [number, setNumber] = useState(0)
   const [show, setShow] = useState(false)
@@ -25,7 +25,7 @@ export default function MockInterview() {
   }, [card, show, time])
 
   function start() {
-    setQuestions([...pick('python', 7), ...pick('sql', 3)])
+    setQuestions(pick(language, 10))
     setNumber(0)
     setShow(false)
     setTime(SECONDS)
@@ -42,7 +42,7 @@ export default function MockInterview() {
   if (!questions) {
     return (
       <>
-        <p>10 questions (7 Python, 3 SQL), {SECONDS} seconds each. Answer out loud as if the interviewer is in front of you.</p>
+        <p>10 {trackNames[language]} questions, {SECONDS} seconds each. Answer out loud as if the interviewer is in front of you.</p>
         <button className="primary" onClick={start}>Start mock interview</button>
       </>
     )

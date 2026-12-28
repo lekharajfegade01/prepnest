@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import Example from './Example.jsx'
 import MockInterview from './MockInterview.jsx'
-import { topics } from '../topics/index.js'
+import { topics, trackNames } from '../topics/index.js'
 import { plan, mustDo, hr } from '../topics/last-day.js'
 import { useStored } from '../useStored.js'
 
 const TABS = ['1. Plan', '2. Quick revision', '3. Must-do code', '4. Mock interview', '5. HR questions']
 
-export default function LastDay({ onWatch }) {
+export default function LastDay({ language, onWatch }) {
   const [tab, setTab] = useState(0)
   const [done, setDone] = useStored('py-lastday', {})
+  const list = topics.filter((t) => t.track === language)
 
   return (
     <article>
-      <h1>🔥 1 day before the interview</h1>
+      <h1>🔥 {trackNames[language]}: 1 day before the interview</h1>
       <nav className="tabs">
         {TABS.map((name, i) => <button key={name} className={tab === i ? 'active' : ''} onClick={() => setTab(i)}>{name}</button>)}
       </nav>
@@ -21,9 +22,9 @@ export default function LastDay({ onWatch }) {
       {tab === 0 && (
         <>
           <p>About 6 hours. Do not learn big new topics today. Revise and practise.</p>
-          {plan.map(([time, work], i) => (
+          {plan[language].map(([time, work], i) => (
             <label key={work} className="example plan">
-              <input type="checkbox" checked={Boolean(done[i])} onChange={(e) => setDone({ ...done, [i]: e.target.checked })} />
+              <input type="checkbox" checked={Boolean(done[`${language}-${i}`])} onChange={(e) => setDone({ ...done, [`${language}-${i}`]: e.target.checked })} />
               <strong>{time}</strong> {work}
             </label>
           ))}
@@ -33,9 +34,9 @@ export default function LastDay({ onWatch }) {
       {tab === 1 && (
         <>
           <p>Click a topic. Read it, close it, then say it in your own words.</p>
-          {topics.map((t) => (
+          {list.map((t) => (
             <details key={t.id} className="question">
-              <summary>{t.track === 'sql' ? '🗄️' : '🐍'} {t.title}</summary>
+              <summary>{t.title}</summary>
               <p className="definition"><strong>Definition:</strong> {t.definition}</p>
               <p>💡 {t.analogy}</p>
               <ul>{t.explain.map((line) => <li key={line}>{line}</li>)}</ul>
@@ -47,7 +48,7 @@ export default function LastDay({ onWatch }) {
       )}
 
       {tab === 2 &&
-        mustDo.map((id) => {
+        mustDo[language].map((id) => {
           const topic = topics.find((t) => t.id === id)
           return (
             <section key={id}>
@@ -64,7 +65,7 @@ export default function LastDay({ onWatch }) {
         })}
 
       {/* Stays mounted so switching tabs does not end the interview. */}
-      <div hidden={tab !== 3}><MockInterview /></div>
+      <div hidden={tab !== 3}><MockInterview language={language} /></div>
 
       {tab === 4 && hr.map(([question, answer]) => (
         <details key={question} className="question">
