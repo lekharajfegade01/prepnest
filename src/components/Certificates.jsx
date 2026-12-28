@@ -1,8 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { leftToOpen, topics } from '../languages/topics.js'
 import { getLanguage, languages } from '../languages/index.js'
 import { drawCertificate, toPdf } from '../certificate.js'
-import { useStored } from '../useStored.js'
 import { useSettled } from '../useSettled.js'
 import Exam from './Exam.jsx'
 import Project from './Project.jsx'
@@ -12,9 +11,11 @@ import { signIn, useAccount } from '../cloud/account.js'
 
 const niceDate = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export default function Certificates({ name, isDone }) {
-  // Per section: project, open test paper, lock time and pass date.
-  const [exams, setExams] = useStored('py-exam', {})
+export default function Certificates({ name, isDone, language, exams, setExams }) {
+  const tests = languages.filter((item) => item.exam)
+  // One section is shown at a time: an open test first, else the section in use.
+  const [picked, setPicked] = useState(() =>
+    tests.find((item) => exams[item.id]?.paper)?.id ?? (tests.some((item) => item.id === language) ? language : tests[0].id))
   const update = (track) => (changes) => setExams((old) => ({ ...old, [track]: { ...old[track], ...changes } }))
   // The test and the certificate need a signed-in account.
   const { ready, user, checked } = useAccount()
@@ -29,16 +30,25 @@ export default function Certificates({ name, isDone }) {
 
   return (
     <>
-      <h2>🏆 My certificates</h2>
-      <p>Finish all topics of a section, sign in, then pass its test with 80% to unlock the certificate.</p>
-      {languages.filter((language) => language.exam).map(({ id: track, name: title, requires, exam: { project } }) => {
+      <p>Pass a section's test with 80% to get its certificate.</p>
+      <div className="chips">
+        {tests.map(({ id, name: title }) => {
+          const open = !leftToOpen(id, isDone) && topics.every((topic) => topic.track !== id || isDone(topic.id))
+          return (
+            <button key={id} className={picked === id ? 'active' : ''} aria-pressed={picked === id} onClick={() => setPicked(id)}>
+              {exams[id]?.passed ? '✅' : open ? '📝' : '🔒'} {title}
+            </button>
+          )
+        })}
+      </div>
+      {tests.map(({ id: track, name: title, requires, exam: { project } }) => {
         const list = topics.filter((topic) => topic.track === track)
         const left = list.filter((topic) => !isDone(topic.id)).length
         const exam = exams[track] ?? {}
         const before = leftToOpen(track, isDone)
         const unlocked = exam.passed && user
         return (
-          <div key={track} className="card">
+          <div key={track} className="card" hidden={track !== picked}>
             <strong>{title}</strong>
             {exam.passed && !user ? (
               signInFirst

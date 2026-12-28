@@ -24,8 +24,7 @@ export default function Daily() {
   const unlisted = (days[picked] ?? 0) - list.length
 
   return (
-    <>
-      <h2>🔥 Daily practice</h2>
+    <div className="grid">
       <div className="card">
         <strong>Streak: {streakOf(days)} day{streakOf(days) === 1 ? '' : 's'} in a row</strong>
         <span>Today: {today} of {goal} {today >= goal ? '✅ Goal reached!' : ''}</span>
@@ -36,7 +35,11 @@ export default function Daily() {
             {[3, 5, 10, 20].map((n) => <option key={n} value={n}>{n} actions</option>)}
           </select>
         </label>
-        <span>Running code, checking a task and a correct quiz answer each count as one action. Doing the same one again on the same day does not count.</span>
+        <details>
+          <summary>What counts, and the colours</summary>
+          <p>Light green: practised. Dark green: goal reached.</p>
+          <p>Running code, checking a task and a correct quiz answer each count as one. Doing the same one again on the same day does not count.</p>
+        </details>
         <div className="calendar">
           {calendar.map(({ key, day, count }) => (
             <button
@@ -50,7 +53,9 @@ export default function Daily() {
             </button>
           ))}
         </div>
-        <span>Light green: practised. Dark green: goal reached. Tap a day to see what you did.</span>
+        <span>Tap a day to see what you did.</span>
+      </div>
+      <div className="card">
         <strong>{picked === todayKey ? 'Today' : picked}: {days[picked] ?? 0} action{days[picked] === 1 ? '' : 's'}</strong>
         {list.length > 0 && (
           <ol className="done-list">
@@ -59,6 +64,6 @@ export default function Daily() {
         )}
         {unlisted > 0 && <span>{list.length ? 'Plus ' : ''}{unlisted} with no details. Lists are kept for 7 days, starting from when this feature was added.</span>}
       </div>
-    </>
+    </div>
   )
 }

@@ -26,7 +26,7 @@ const PAGES = [
   ['shortcuts', '⚡', 'Shortcuts'],
   ['revision', '🎯', 'Revision'],
   ['lastday', '🔥', '1 day before'],
-  ['profile', '👤', 'Me'],
+  ['profile', '👤', 'Profile'],
 ]
 const START_CODE = Object.fromEntries(languages.map((language) => [language.id, language.startCode]))
 
@@ -49,9 +49,12 @@ export default function App() {
   const [terminalWidth, setTerminalWidth] = useStored('py-terminal-width', 440)
   const [fullTerminal, setFullTerminal] = useState(false)
   const streak = streakOf(useActivity())
-  // Used on phones only: the topic list and the terminal open when asked.
+  // Used on phones only: the topic list opens when asked.
   const [showTopics, setShowTopics] = useState(false)
+  // The terminal stays out of the way until asked for. The profile page has none.
   const [showTerminal, setShowTerminal] = useState(false)
+  const [profileTab, setProfileTab] = useState('progress')
+  const terminalOpen = showTerminal && page !== 'profile'
 
   const list = topics.filter((topic) => topic.track === language)
   const index = Math.max(0, list.findIndex((topic) => topic.id === current[language]))
@@ -113,44 +116,56 @@ export default function App() {
     setLanguage(nextLanguage)
     setPage(nextPage)
     setShowTopics(false)
-    setShowTerminal(false)
+    // On smaller screens the terminal covers the page, so it closes when you move on.
+    if (window.matchMedia('(max-width: 1000px)').matches) setShowTerminal(false)
     setFullTerminal(false)
     window.scrollTo(0, 0)
+  }
+
+  function toggleTerminal() {
+    setShowTerminal(!showTerminal)
+    setFullTerminal(false)
   }
 
   return (
     <>
       <nav className="topbar">
         <strong>
-          PrepNest: Python &amp; SQL Interview Prep
+          PrepNest<span className="long-name">: Python &amp; SQL Interview Prep</span>
           <small className="author">Created by Lekharaj Fegade</small>
         </strong>
-        <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
+        <button className="streak" title="Days in a row" onClick={() => { setProfileTab('daily'); open(language, 'profile') }}>🔥 {streak}</button>
+        {page !== 'profile' && (
+          <button className={`code-button ${terminalOpen ? 'active' : ''}`} aria-pressed={terminalOpen} aria-controls="terminal" onClick={toggleTerminal}>⌨️ Try code</button>
+        )}
         <label className="theme" title="Theme: Auto, Time, Light or Dark">
           <span aria-hidden="true">{THEMES.find(([id]) => id === theme)?.[1].split(' ')[0]}</span>
           <select aria-label="Theme" value={theme} onChange={(event) => setTheme(event.target.value)}>
             {THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        <div className="tracks">
-          <div className="languages">
-            {languages.filter((item) => !item.parent).map(({ id, icon, name }) => (
-              <button key={id} className={group === id ? 'active' : ''} onClick={() => open(lastOf(id), page)}>{icon} {name}</button>
-            ))}
-          </div>
-          {sections.length > 1 && (
-            <div className="sections">
-              {sections.map(({ id, icon, short }) => {
-                const closed = leftToOpen(id, isDone) > 0
-                return (
-                  <button key={id} className={`${language === id ? 'active' : ''} ${closed ? 'closed' : ''}`} onClick={() => open(id, page)}>
-                    {id === group ? 'Core' : `${closed ? '🔒' : icon} ${short}`}
-                  </button>
-                )
-              })}
+        {/* The profile page covers every language, so it has no language switch. */}
+        {page !== 'profile' && (
+          <div className="tracks">
+            <div className="languages">
+              {languages.filter((item) => !item.parent).map(({ id, icon, name }) => (
+                <button key={id} className={group === id ? 'active' : ''} onClick={() => open(lastOf(id), page)}>{icon} {name}</button>
+              ))}
             </div>
-          )}
-        </div>
+            {sections.length > 1 && (
+              <div className="sections">
+                {sections.map(({ id, icon, short }) => {
+                  const closed = leftToOpen(id, isDone) > 0
+                  return (
+                    <button key={id} className={`${language === id ? 'active' : ''} ${closed ? 'closed' : ''}`} onClick={() => open(id, page)}>
+                      {id === group ? 'Core' : `${closed ? '🔒' : icon} ${short}`}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
         <div className="pages">
           {PAGES.map(([id, icon, name]) => (
             <button
@@ -163,7 +178,7 @@ export default function App() {
           ))}
         </div>
       </nav>
-      <div className={`layout ${fullPage ? 'wide' : ''} ${showTopics ? 'show-topics' : ''} ${showTerminal ? 'show-terminal' : ''} ${fullTerminal ? 'full-terminal' : ''}`}
+      <div className={`layout ${fullPage ? 'wide' : ''} ${showTopics ? 'show-topics' : ''} ${terminalOpen ? 'show-terminal' : ''} ${fullTerminal ? 'full-terminal' : ''}`}
         style={{ '--terminal': `${terminalWidth}px` }}
       >
         {!fullPage && (
@@ -186,7 +201,7 @@ export default function App() {
         )}
         <main key={`main-${language}-${page}`}>
           {page === 'profile' ? (
-            <Profile isDone={isDone} />
+            <Profile isDone={isDone} language={language} tab={profileTab} setTab={setProfileTab} />
           ) : locked ? (
             <LockedSection language={language} left={left} onContinue={continueBefore} />
           ) : page === 'practice' ? (
@@ -222,6 +237,7 @@ export default function App() {
         <Terminal
           full={fullTerminal}
           toggleFull={() => setFullTerminal(!fullTerminal)}
+          onClose={toggleTerminal}
           key={`terminal-${language}`}
           language={language}
           code={codes[language]}
@@ -230,9 +246,11 @@ export default function App() {
           setStdin={setStdin}
           onWatch={setWatching}
         />
-        <button className="phone-only terminal-toggle" onClick={() => setShowTerminal(!showTerminal)}>
-          {showTerminal ? '✕ Close' : '⌨️ Try code'}
-        </button>
+        {page !== 'profile' && (
+          <button className="phone-only terminal-toggle" onClick={toggleTerminal}>
+            {terminalOpen ? '✕ Close' : '⌨️ Try code'}
+          </button>
+        )}
       </div>
       {watching && <Visualizer {...watching} onClose={() => setWatching(null)} />}
     </>

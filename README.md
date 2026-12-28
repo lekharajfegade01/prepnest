@@ -17,7 +17,7 @@ Free. Nothing to install: it opens in your browser, on a computer or a phone.
 - 🏆 Pass a final test and get a certificate
 - 👤 Sign in with Google (optional) to keep your progress on all your devices
 - 🌙 Light or dark theme: pick one, follow your device, or go dark at night
-- 📲 Add it to your home screen and use it like an app (see 👤 Me)
+- 📲 Add it to your home screen and use it like an app (see 👤 Profile)
 
 ## How to start
 

@@ -46,7 +46,7 @@ Projects are practice only and are not needed for certificates. Each section kee
 
 ## Google sign-in
 
-Signing in (👤 Me) is optional and keeps progress the same on every device. It uses Firebase Authentication and Firestore (`src/cloud/`). The Firestore rules must let each user read and write only `users/{their id}`.
+Signing in (👤 Profile) is optional and keeps progress the same on every device. It uses Firebase Authentication and Firestore (`src/cloud/`). The Firestore rules must let each user read and write only `users/{their id}`.
 
 ## Certificates
 

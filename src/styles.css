@@ -227,3 +227,69 @@ button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
   .topbar strong { flex: 1 1 0; min-width: 0; }
   .topbar .theme { order: 0; min-height: 40px; }
 }
+
+/* The terminal shows only after "Try code" is pressed. */
+[hidden] { display: none !important; }
+.layout { grid-template-columns: 260px minmax(0, 1fr); }
+.layout.wide { grid-template-columns: minmax(0, 1fr); }
+.layout.show-terminal { grid-template-columns: 260px minmax(0, 1fr) 8px min(var(--terminal, 440px), calc(100vw - 460px)); }
+.layout.wide.show-terminal { grid-template-columns: minmax(0, 1fr) 8px min(var(--terminal, 440px), calc(100vw - 460px)); }
+.layout:not(.show-terminal) .resizer, .layout:not(.show-terminal) .terminal { display: none; }
+main > * { max-width: 900px; margin-left: auto; margin-right: auto; }
+.topbar .code-button { order: 2; border-radius: 20px; }
+@media (min-width: 1001px) { .layout.show-terminal.full-terminal { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .terminal .close-button { display: none; } }
+@media (max-width: 760px) { .topbar .code-button { display: none; } }
+/* Tablets: the open terminal covers the page. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .show-terminal .terminal { position: fixed; inset: 0; z-index: 10; padding-bottom: 90px; }
+  .show-terminal .terminal-toggle { display: block; position: fixed; right: 20px; bottom: 20px; z-index: 15; background: #3454d1; border-color: #3454d1; color: #fff; border-radius: 30px; padding: 8px 18px; }
+}
+@media (min-width: 761px) and (max-width: 1500px) { .topbar .long-name { display: none; } }
+
+/* Profile page */
+.profile-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
+.profile-tabs button { margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stats .card { align-items: center; gap: 0; text-align: center; }
+.stats strong { font-size: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 12px; align-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chips button { margin: 0; border-radius: 20px; }
+.chips button.active { background: var(--picked); font-weight: 600; }
+details.card { display: block; }
+details.card summary { cursor: pointer; font-weight: 600; }
+.done-list { max-height: 320px; overflow-y: auto; align-self: stretch; }
+@media (max-width: 760px) {
+  .profile-tabs button { display: flex; flex-direction: column; align-items: center; padding: 4px 0; font-size: 12px; line-height: 1.4; }
+  .stats { gap: 6px; }
+  .stats .card { padding: 8px 4px; font-size: 12px; }
+  .stats strong { font-size: 20px; }
+  .calendar button { min-height: 32px; }
+  .profile .card { padding: 10px 12px; }
+}
+
+.name-box { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.card.name-box input[type="text"] { flex: 1 1 150px; width: auto; }
+.profile h1 { margin-bottom: 8px; }
+.profile .locked { max-width: 340px; }
+.profile p { margin: 6px 0; }
+.progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .progress-grid { gap: 0 8px; }
+  .profile .locked { max-width: 260px; }
+  .progress-grid .card { align-self: stretch; font-size: 12px; line-height: 1.45; gap: 3px; }
+  .progress-grid strong { font-size: 13px; }
+  .profile h1 { font-size: 20px; }
+  .calendar button { min-height: 28px; }
+  .chips { gap: 4px; }
+  .chips button { padding: 2px 10px; font-size: 14px; }
+}
+/* Laptops: keep the whole top bar on one row. */
+@media (min-width: 1001px) and (max-width: 1500px) {
+  .topbar .pages button, .topbar .languages button, .topbar .code-button { font-size: 14px; padding-left: 6px; padding-right: 6px; }
+}
+@media (min-width: 1001px) and (max-width: 1220px) {
+  .topbar .pages .icon { display: none; }
+  .topbar .pages button, .topbar .languages button, .topbar .code-button { font-size: 13px; padding-left: 5px; padding-right: 5px; }
+}

@@ -10,7 +10,7 @@ export default [
       "Write: CREATE TABLE name (column type, column type, ...);",
       "Common types: INTEGER (whole number), REAL (decimal), TEXT, DATE. Bigger databases also use VARCHAR(50).",
       "Rules: PRIMARY KEY (unique id), NOT NULL (must be filled), UNIQUE (no repeats), CHECK (condition), DEFAULT (value if none is given), REFERENCES (foreign key).",
-      "In the SQL terminal on the right, your tables stay until you press Reset data or reload the page."
+      "In the SQL terminal (press ⌨️ Try code to open it), your tables stay until you press Reset data or reload the page."
     ],
     "examples": [
       {

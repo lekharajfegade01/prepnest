@@ -4,7 +4,7 @@ import { runCode } from '../run/runner.js'
 import { engineOf, getLanguage } from '../languages/index.js'
 import { logActivity } from '../activity.js'
 
-export default function Terminal({ code, setCode, stdin, setStdin, onWatch, language, full, toggleFull }) {
+export default function Terminal({ code, setCode, stdin, setStdin, onWatch, language, full, toggleFull, onClose }) {
   const engine = engineOf(language)
   const [output, setOutput] = useState('')
   const [running, setRunning] = useState(false)
@@ -33,6 +33,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
         {engine.watch && <button onClick={() => onWatch({ code, stdin })}>👀 Watch steps</button>}
         <button onClick={() => { setCode(''); setStdin(''); setOutput('') }}>Clear</button>
         <button className="full-button" onClick={toggleFull}>{full ? '🗗 Small view' : '⛶ Full view'}</button>
+        <button className="close-button" onClick={onClose}>✕ Close</button>
       </header>
       {engine.tables && (
         <div>
