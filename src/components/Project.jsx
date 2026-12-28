@@ -15,7 +15,7 @@ export default function Project({ track, project, code = project.starter, onCode
 
   async function check() {
     setBusy(true)
-    logActivity()
+    logActivity('project', `${project.title}\n${code}`, `Checked project: ${project.title}`)
     try {
       if (await isCorrect(code, project, track)) onPass()
       else {

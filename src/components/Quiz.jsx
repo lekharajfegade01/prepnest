@@ -9,8 +9,9 @@ export default function Quiz({ questions, passed, onPass }) {
 
   function choose(question, option) {
     const next = { ...answers, [question]: option }
-    // Count a question once, when it is first answered correctly.
-    if (option === questions[question].answer && answers[question] !== option) logActivity()
+    // A question counts when answered correctly, once a day.
+    const { q: text, options, answer } = questions[question]
+    if (option === answer) logActivity('quiz', [text, ...options].join('\n'), `Quiz: ${text}`)
     setAnswers(next)
     if (questions.every((q, i) => next[i] === q.answer)) onPass()
   }

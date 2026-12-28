@@ -15,7 +15,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
     if (running) return
     setRunning(true)
     setOutput('Running...')
-    logActivity()
+    logActivity('run', code, `Ran example: ${example.title}`)
     const result = await runCode(code, { stdin, language })
     setOutput(result.output || '(no output)')
     setRunning(false)

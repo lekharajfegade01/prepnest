@@ -159,7 +159,9 @@ button:active:not(:disabled) { transform: scale(.96); }
 @media (min-width: 1001px) { .tracks { margin-right: 6px; } .topbar .sections button { padding: 0 16px; } }
 
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 320px; }
-.calendar span { text-align: center; padding: 4px 0; border-radius: 6px; background: var(--soft); font-size: 13px; }
+.calendar button { margin: 0; padding: 4px 0; border: 0; border-radius: 6px; background: var(--soft); font-size: 13px; }
+.calendar button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+.done-list { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
 .calendar .some { background: var(--green-some); }
 .calendar .full { background: #2f9e55; color: #fff; font-weight: 700; }
 .topbar .streak { order: 2; margin-left: auto; border-radius: 20px; }

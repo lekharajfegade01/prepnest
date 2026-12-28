@@ -95,7 +95,7 @@ export default function ProjectGuide({ project, language, left, saved, onSave })
             </>
           )}
           <p>
-            {done[at] ? <span className="tick">✓ done</span> : <button className="primary" onClick={() => { logActivity(); pass() }}>It works: mark as done</button>}
+            {done[at] ? <span className="tick">✓ done</span> : <button className="primary" onClick={() => { logActivity('step', `${project.id} ${at}`, `Project step done: ${project.title}, step ${at + 1}`); pass() }}>It works: mark as done</button>}
             {' '}{nextButton}
           </p>
           {cheer}
@@ -150,7 +150,7 @@ function Step({ step, passed, language, code, starter, onCode, onPass }) {
     if (busy) return
     setBusy(true)
     setOutput('Running...')
-    logActivity()
+    logActivity('run', code, `Ran project code: ${step.title}`)
     const result = await runCode(code, { stdin, language })
     setOutput(result.output || '(no output)')
     setBusy(false)
@@ -161,7 +161,7 @@ function Step({ step, passed, language, code, starter, onCode, onPass }) {
     setBusy(true)
     setOutput(null)
     setMessage({ text: 'Checking...' })
-    logActivity()
+    logActivity('task', `${step.title}\n${code}`, `Checked project step: ${step.title}`)
     const result = await runCode(code, { stdin: step.stdin, echo: false, language })
     if (result.ok && outputHas(result.output, step.expect)) {
       setMessage({ good: true, text: 'Well done! This step works.' })

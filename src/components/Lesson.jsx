@@ -52,7 +52,7 @@ export default function Lesson({ topic, progress, onProgress, onWatch, onNext, c
       {/* Kept mounted so answers are not lost when switching tabs. */}
       <div hidden={tab !== 2}>
         <Quiz questions={topic.quiz} passed={progress.quiz} onPass={() => onProgress('quiz')} />
-        {topic.challenge && <Challenge challenge={topic.challenge} language={topic.track} passed={progress.task} onPass={() => onProgress('task')} />}
+        {topic.challenge && <Challenge title={topic.title} challenge={topic.challenge} language={topic.track} passed={progress.task} onPass={() => onProgress('task')} />}
       </div>
 
       {tab === 3 && (

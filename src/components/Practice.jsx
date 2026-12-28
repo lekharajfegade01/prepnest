@@ -32,7 +32,7 @@ export default function Practice({ topics, progress, isDone, onProgress }) {
             <>
               <Quiz questions={topic.quiz} passed={progress[topic.id]?.quiz} onPass={() => onProgress(topic.id, 'quiz')} />
               {topic.challenge && (
-                <Challenge challenge={topic.challenge} language={topic.track} passed={progress[topic.id]?.task} onPass={() => onProgress(topic.id, 'task')} />
+                <Challenge title={topic.title} challenge={topic.challenge} language={topic.track} passed={progress[topic.id]?.task} onPass={() => onProgress(topic.id, 'task')} />
               )}
             </>
           )}

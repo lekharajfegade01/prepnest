@@ -7,7 +7,7 @@ import { logActivity } from '../activity.js'
 
 const clean = (text) => text.split('\n').map((line) => line.trimEnd()).join('\n').trim()
 
-export default function Challenge({ challenge, passed, onPass, language }) {
+export default function Challenge({ challenge, passed, onPass, language, title }) {
   const [code, setCode] = useState(challenge.starter)
   const [message, setMessage] = useState(null)
   const [checking, setChecking] = useState(false)
@@ -16,7 +16,7 @@ export default function Challenge({ challenge, passed, onPass, language }) {
     if (checking) return
     setChecking(true)
     setMessage({ text: 'Checking...' })
-    logActivity()
+    logActivity('task', `${title}\n${code}`, `Checked task: ${title}`)
     for (const test of challenge.tests) {
       const options = { stdin: test.stdin, echo: false, language }
       // Without listed outputs (SQL), the right answer is whatever the solution returns.

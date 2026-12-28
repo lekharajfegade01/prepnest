@@ -13,7 +13,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
     if (running) return
     setRunning(true)
     setOutput('Running... (the first run takes a few seconds)')
-    logActivity()
+    logActivity('run', code, `Ran code: ${code.split('\n').find((line) => line.trim() && !/^\s*(#|--)/.test(line)) ?? 'comments'}`)
     const result = await runCode(code, { stdin, language, mode: 'keep' })
     setOutput(result.output || '(no output)')
     setRunning(false)

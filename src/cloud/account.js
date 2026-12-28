@@ -1,5 +1,6 @@
 // Sign-in and progress sync. Without signing in, nothing here contacts the internet.
 import { useEffect, useSyncExternalStore } from 'react'
+import { recentActions } from '../activity.js'
 import { SAVED, SYNCED } from './data.js'
 import { merge, same } from './merge.js'
 
@@ -106,6 +107,8 @@ export function sync() {
       }
       // Fill in the Google name once, if there is none. A typed or cleared name is left alone.
       if (!link?.named && !merged['py-name'] && user.name) merged['py-name'] = user.name.slice(0, 30)
+      // Merging can bring back old lists from the other side.
+      if (merged['py-actions']) merged['py-actions'] = recentActions(merged['py-actions'])
       writeLocal(merged)
       if (!same(remote, merged)) await firebase.save(user.uid, merged)
       localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, email: user.email, data: merged, named: true }))

@@ -19,7 +19,7 @@ export default function Exam({ track, name, exam, update }) {
   const locked = exam.lockedUntil > Math.max(now, Date.now())
 
   function start() {
-    logActivity()
+    logActivity('exam', track, `Started a final test: ${getLanguage(track).name}`)
     // The name is kept with the paper, so it is fixed once the test starts.
     update({ paper: { ...makePaper(track, exam.previous), name }, answers: {}, code: {}, result: null })
   }
