@@ -3,9 +3,17 @@ import { drawCertificate, toPdf } from '../certificate.js'
 import { useStored } from '../useStored.js'
 import Exam from './Exam.jsx'
 import Project from './Project.jsx'
+import CertificateView from './CertificateView.jsx'
+import { TOTAL } from '../exam/paper.js'
 import { signIn, useAccount } from '../cloud/account.js'
 
-const COURSES = { python: 'Python Interview Preparation', sql: 'SQL Interview Preparation', db: 'Python + SQL (CRUD)' }
+// What each certificate is called and the skills printed on it.
+const COURSES = { python: 'Python Programming', sql: 'SQL and Databases', db: 'Database Programming with Python and SQL' }
+const SKILLS = {
+  python: 'Python basics · Functions · OOP · Data structures · Algorithms · APIs · Testing',
+  sql: 'Queries · Joins · Grouping · Subqueries · Table design · Views · Indexes',
+  db: 'Create, read, update and delete · Safe queries · Transactions',
+}
 
 const niceDate = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -40,7 +48,7 @@ export default function Certificates({ name, isDone }) {
               <>
                 <span>✅ Test passed with {exam.passed.score} marks.</span>
                 {name.trim()
-                  ? <Certificate name={name.trim()} track={track} count={list.length} date={niceDate(exam.passed.at)} />
+                  ? <Certificate name={name.trim()} track={track} count={list.length} passed={exam.passed} />
                   : <span>Type your name above to see your certificate.</span>}
               </>
             ) : left ? (
@@ -65,18 +73,19 @@ export default function Certificates({ name, isDone }) {
 
 // Shows what the learner is working towards.
 function Locked({ name, track, count }) {
-  const canvas = drawCertificate({ name: name || 'Your Name', course: COURSES[track], count, date: 'Your pass date', sample: true })
+  const canvas = drawCertificate({ name: name || 'Your Name', course: COURSES[track], skills: SKILLS[track], count, score: 'yours', date: 'Your pass date', sample: true })
   return (
     <figure className="locked">
-      <img className="certificate" src={canvas.toDataURL('image/png')} alt={`Locked sample of the ${COURSES[track]} certificate`} />
-      <span aria-hidden="true">🔒</span>
-      <figcaption>Sample. Pass the test to unlock yours.</figcaption>
+      <CertificateView src={canvas.toDataURL('image/png')} alt={`Locked sample of the ${COURSES[track]} certificate`}>
+        <span aria-hidden="true">🔒</span>
+      </CertificateView>
+      <figcaption>Sample. Tap it to see it big. Pass the test to unlock yours.</figcaption>
     </figure>
   )
 }
 
-function Certificate({ name, track, count, date }) {
-  const canvas = drawCertificate({ name, course: COURSES[track], count, date })
+function Certificate({ name, track, count, passed }) {
+  const canvas = drawCertificate({ name, course: COURSES[track], skills: SKILLS[track], count, score: `${passed.score} of ${TOTAL}`, date: niceDate(passed.at) })
 
   async function save(type) {
     const blob = type === 'pdf' ? toPdf(canvas) : await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
@@ -93,11 +102,25 @@ function Certificate({ name, track, count, date }) {
     }
   }
 
+  // Opens LinkedIn with the form filled in. The person checks it and saves it there.
+  function addToLinkedIn() {
+    const day = new Date(passed.at)
+    const details = new URLSearchParams({
+      startTask: 'CERTIFICATION_NAME',
+      name: COURSES[track],
+      organizationName: 'PrepNest',
+      issueYear: day.getFullYear(),
+      issueMonth: day.getMonth() + 1,
+    })
+    window.open(`https://www.linkedin.com/profile/add?${details}`, '_blank', 'noopener')
+  }
+
   return (
     <>
-      <img className="certificate" src={canvas.toDataURL('image/png')} alt={`Certificate of completion for ${name}: ${COURSES[track]}`} />
+      <CertificateView src={canvas.toDataURL('image/png')} alt={`Certificate of completion for ${name}: ${COURSES[track]}`} />
       <button className="primary" onClick={() => save('pdf')}>📄 Get PDF</button>
       <button onClick={() => save('png')}>🖼️ Get image</button>
+      <button onClick={addToLinkedIn}>💼 Add to LinkedIn</button>
     </>
   )
 }

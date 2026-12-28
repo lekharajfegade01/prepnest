@@ -20,4 +20,4 @@ Signing in (👤 Me) is optional and keeps progress the same on every device. It
 
 ## Certificates
 
-Finish every topic of a section, sign in, then score 80% in its test (10 theory + 3 coding questions). A fail locks the test for 24 hours. Python + SQL also needs the final project. Test questions are in `src/exam/`. The checks run in the browser, so this is a self-study certificate, not a proctored one.
+Finish every topic of a section, sign in, then score 80% in its test (10 theory + 3 coding questions). A fail locks the test for 24 hours. Python + SQL also needs the final project. Test questions are in `src/exam/`. The checks run in the browser, so this is a self-study certificate, not a proctored one. Clicking a certificate (or the locked sample) opens it full screen. A passed one can be downloaded or added to LinkedIn.

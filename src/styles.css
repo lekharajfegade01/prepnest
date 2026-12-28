@@ -165,6 +165,15 @@ button:active:not(:disabled) { transform: scale(.96); }
 .exam { display: flex; flex-direction: column; gap: 10px; }
 .exam fieldset button.chosen { outline: 3px solid #2563eb; font-weight: 700; }
 .locked { position: relative; margin: 0; max-width: 460px; }
-.locked img { display: block; filter: grayscale(0.7); opacity: 0.85; }
-.locked > span { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 56px; }
+.locked .view img { filter: grayscale(0.7); opacity: 0.85; }
+.locked .view > span { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 56px; }
 .locked figcaption { font-size: 0.85rem; opacity: 0.75; }
+.view { display: block; position: relative; width: 100%; max-width: 460px; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.view img { display: block; }
+.viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(15, 23, 42, .94); cursor: zoom-out; }
+.viewer img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(96vw, 121dvh); max-width: none; }
+.viewer button { position: absolute; top: 12px; right: 12px; }
+/* A phone held upright turns the wide certificate sideways, so it is as big as possible. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .viewer img { width: min(82dvh, 133vw); transform: translate(-50%, -50%) rotate(90deg); }
+}
