@@ -1,5 +1,7 @@
 # PrepNest
 
+Created by Lekharaj Fegade.
+
 Learn Python and SQL step by step and prepare for interviews.
 
 - Short lessons, everyday examples and practice tasks

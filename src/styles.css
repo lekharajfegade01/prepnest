@@ -136,3 +136,5 @@ button:active:not(:disabled) { transform: scale(.96); }
   .topbar strong { width: auto; margin-right: auto; font-size: 14px; }
   .topbar .streak { order: 0; margin: 0; }
 }
+.author { display: block; font-size: 11px; font-weight: 400; line-height: 1.3; color: #ffd43b; }
+.topbar strong { line-height: 1.3; }

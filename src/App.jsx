@@ -68,7 +68,10 @@ export default function App() {
   return (
     <>
       <nav className="topbar">
-        <strong>PrepNest: Python &amp; SQL Interview Prep</strong>
+        <strong>
+          PrepNest: Python &amp; SQL Interview Prep
+          <small className="author">Created by Lekharaj Fegade</small>
+        </strong>
         <button className="streak" title="Days in a row" onClick={() => open(language, 'profile')}>🔥 {streak}</button>
         <div className="languages">
           {LANGUAGES.map(([id, name]) => (
