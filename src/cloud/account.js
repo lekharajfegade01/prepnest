@@ -85,9 +85,11 @@ export function sync() {
           : merge(base?.[key], local[key], remote?.[key])
         if (value !== undefined) merged[key] = value
       }
+      // Fill in the Google name once, if there is none. A typed or cleared name is left alone.
+      if (!link?.named && !merged['py-name'] && user.name) merged['py-name'] = user.name.slice(0, 30)
       writeLocal(merged)
       if (!same(remote, merged)) await firebase.save(user.uid, merged)
-      localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, data: merged }))
+      localStorage.setItem(LINK, JSON.stringify({ uid: user.uid, data: merged, named: true }))
       failedAt = 0
       set({ status: 'saved', error: '' })
     } catch {
