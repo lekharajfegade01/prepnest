@@ -5,7 +5,7 @@ const PYTHON = 'prepnest-python'
 const FILES = __FILES__
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SITE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()))
+  event.waitUntil(caches.open(SITE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
     // The page itself: newest version when online, saved copy when offline.
     event.respondWith(
       request.mode === 'navigate'
-        ? fetch(request).catch(() => caches.match('./'))
+        ? fetch(request.url, { cache: 'no-cache' }).catch(() => caches.match('./'))
         : savedFirst(request, SITE),
     )
   }
