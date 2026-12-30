@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
+import Output from './Output.jsx'
 import { runCode } from '../run/runner.js'
 import { engineOf } from '../languages/index.js'
 import { logActivity } from '../activity.js'
@@ -17,7 +18,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
     setOutput('Running...')
     logActivity('run', code, `Ran example: ${example.title}`)
     const result = await runCode(code, { stdin, language })
-    setOutput(result.output || '(no output)')
+    setOutput(result)
     setRunning(false)
   }
 
@@ -30,7 +31,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
   return (
     <section className="example">
       <h3>{example.title}</h3>
-      <CodeEditor label={example.title} value={code} onChange={setCode} onRun={run} />
+      <CodeEditor language={language} label={example.title} value={code} onChange={setCode} onRun={run} />
       {example.stdin !== undefined && (
         <label>
           Input (try another value)
@@ -41,7 +42,7 @@ export default function Example({ example, onWatch, language = 'python' }) {
       {engineOf(language).watch && <button onClick={() => onWatch({ code, stdin })}>👀 Watch step by step</button>}
       <button onClick={reset}>↺ Reset</button>
       <CodeActions code={code} stdin={stdin} />
-      {output !== null && <pre className="screen">{output}</pre>}
+      {output !== null && <Output result={output} />}
     </section>
   )
 }

@@ -140,8 +140,8 @@ INSERT INTO enrollments VALUES (1,1),(1,2),(2,1),(3,2),(4,1);
 """
 
 
-def table(cursor):
-    rows = [["NULL" if v is None else str(v) for v in row] for row in cursor.fetchall()]
+def table(cursor, found):
+    rows = [["NULL" if v is None else str(v) for v in row] for row in found]
     names = [d[0] for d in cursor.description]
     widths = [max(len(r[i]) for r in rows + [names]) for i in range(len(names))]
 
@@ -151,7 +151,16 @@ def table(cursor):
     return "\n".join([line(names), "-+-".join("-" * w for w in widths)] + [line(r) for r in rows])
 
 
-def run_sql(code, bare, mode="fresh"):
+def grid(cursor, rows):
+    # The same result as data, so the page can draw a real table.
+    return {
+        "columns": [d[0] for d in cursor.description],
+        "rows": [[v if v is None or isinstance(v, (int, float)) else str(v) for v in row] for row in rows[:200]],
+        "total": len(rows),
+    }
+
+
+def run_sql(code, bare, mode="fresh", blocks=None):
     # mode="keep" remembers tables between runs, "reset" forgets them.
     # bare=True leaves out column names, which is used to compare answers.
     import sqlite3
@@ -173,11 +182,16 @@ def run_sql(code, bare, mode="fresh"):
             if statement.strip(" ;\n\t"):
                 cursor = database.execute(statement)
                 if cursor.description:
-                    text = table(cursor)
+                    found = cursor.fetchall()
+                    text = table(cursor, found)
+                    if blocks is not None:
+                        blocks.append(grid(cursor, found))
                     results.append("\n".join(text.split("\n")[2:]) if bare else text)
             statement = ""
         ok = True
     except sqlite3.Error as error:
         results.append("SQL error: " + str(error))
+        if blocks is not None:
+            blocks.append({"text": results[-1]})
         ok = False
     return ok, "\n\n".join(results) or ("" if bare else "Done. Add a SELECT to see the data.")

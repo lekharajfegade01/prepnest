@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
+import Output from './Output.jsx'
 import { runCode } from '../run/runner.js'
 import { engineOf, getLanguage } from '../languages/index.js'
 import { logActivity } from '../activity.js'
@@ -15,13 +16,13 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
     setOutput('Running... (the first run takes a few seconds)')
     logActivity('run', code, `Ran code: ${code.split('\n').find((line) => line.trim() && !/^\s*(#|--)/.test(line)) ?? 'comments'}`)
     const result = await runCode(code, { stdin, language, mode: 'keep' })
-    setOutput(result.output || '(no output)')
+    setOutput(result)
     setRunning(false)
   }
 
   async function database(sqlText, mode) {
     setRunning(true)
-    setOutput((await runCode(sqlText, { language, mode })).output)
+    setOutput(await runCode(sqlText, { language, mode }))
     setRunning(false)
   }
 
@@ -29,7 +30,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
     <section className="terminal" id="terminal">
       <header>
         <strong>{getLanguage(language).name} terminal</strong>
-        <button onClick={run} disabled={running}>▶ Run</button>
+        <button className="run" title="Cmd+Enter" onClick={run} disabled={running}>▶ Run</button>
         {engine.watch && <button onClick={() => onWatch({ code, stdin })}>👀 Watch steps</button>}
         <button onClick={() => { setCode(''); setStdin(''); setOutput('') }}>Clear</button>
         <button className="full-button" onClick={toggleFull}>{full ? '🗗 Small view' : '⛶ Full view'}</button>
@@ -41,7 +42,7 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
           <button disabled={running} onClick={() => database('', 'reset')}>Reset data</button>
         </div>
       )}
-      <CodeEditor label="Your code" value={code} onChange={setCode} onRun={run} />
+      <CodeEditor language={language} label="Your code" value={code} onChange={setCode} onRun={run} />
       {engine.tables && (
         <p>Ready tables: students, courses, enrollments. You can create your own. They stay until you press Reset data or reload the page.</p>
       )}
@@ -51,7 +52,8 @@ export default function Terminal({ code, setCode, stdin, setStdin, onWatch, lang
           <textarea rows="2" value={stdin} onChange={(event) => setStdin(event.target.value)} />
         </label>
       )}
-      <pre aria-live="polite">{output || 'Press Run or Cmd+Enter'}</pre>
+      <span className="output-title">Output</span>
+      <Output className="output" result={output || 'Press Run or Cmd+Enter'} />
     </section>
   )
 }

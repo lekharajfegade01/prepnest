@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CodeActions from './CodeActions.jsx'
 import CodeEditor from './CodeEditor.jsx'
+import Output from './Output.jsx'
 import OnComputer from './OnComputer.jsx'
 import { runCode } from '../run/runner.js'
 import { logActivity } from '../activity.js'
@@ -160,7 +161,7 @@ function Step({ number, total, step, passed, language, code, starter, onCode, on
     setOutput('Running...')
     logActivity('run', code, `Ran project code: ${step.title}`)
     const result = await runCode(code, { stdin, language })
-    setOutput(result.output || '(no output)')
+    setOutput(result)
     setBusy(false)
   }
 
@@ -194,7 +195,7 @@ function Step({ number, total, step, passed, language, code, starter, onCode, on
         <summary>Need a hint?</summary>
         <p>{step.hint}</p>
       </details>
-      <CodeEditor label="Your project code" value={code} onChange={onCode} onRun={run} />
+      <CodeEditor language={language} label="Your project code" value={code} onChange={onCode} onRun={run} />
       {step.stdin !== undefined && (
         <label>
           Input (one line for each input(), filled in before you press Run)
@@ -205,7 +206,7 @@ function Step({ number, total, step, passed, language, code, starter, onCode, on
       <button className="primary" onClick={check} disabled={busy}>Check my answer</button>
       <button onClick={() => window.confirm('Delete your code for this project and start again?') && onCode(starter)}>↺ Start again</button>
       <CodeActions code={code} stdin={stdin} />
-      {output !== null && <pre className="screen">{output}</pre>}
+      {output !== null && <Output result={output} />}
       {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}
       {locked || (
         <details>

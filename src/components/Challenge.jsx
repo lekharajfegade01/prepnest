@@ -41,7 +41,7 @@ export default function Challenge({ challenge, passed, onPass, language, title }
     <div>
       <h3>Practice task {passed && <span className="tick">✓ passed</span>}</h3>
       <p className="task">{challenge.task}</p>
-      <CodeEditor label="Your answer" value={code} onChange={setCode} onRun={check} />
+      <CodeEditor language={language} label="Your answer" value={code} onChange={setCode} onRun={check} />
       <button className="primary" onClick={check} disabled={checking}>Check my answer</button>
       <CodeActions code={code} stdin={challenge.tests[0]?.stdin} />
       {message && <pre className={`message ${message.good ? 'right' : message.good === false ? 'wrong' : ''}`}>{message.text}</pre>}

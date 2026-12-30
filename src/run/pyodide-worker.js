@@ -31,12 +31,16 @@ onmessage = async ({ data }) => {
     py.runPython(RUNNER, { globals: namespace })
     if (engine === 'sql') {
       const runSql = namespace.get('run_sql')
-      const reply = runSql(code, !echo, mode)
+      // The page draws tables from these. Answer checks use the plain text only.
+      const blocks = py.toPy([])
+      const reply = runSql(code, !echo, mode, echo ? blocks : null)
       const [good, text] = reply.toJs()
+      const tables = blocks.toJs({ dict_converter: Object.fromEntries })
       reply.destroy()
+      blocks.destroy()
       runSql.destroy()
       namespace.destroy()
-      postMessage({ type: 'result', id, ok: good, output: text, steps: [], error: '' })
+      postMessage({ type: 'result', id, ok: good, output: text, blocks: tables, steps: [], error: '' })
       return
     }
     const run = namespace.get('run')

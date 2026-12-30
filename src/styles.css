@@ -164,7 +164,6 @@ button:active:not(:disabled) { transform: scale(.96); }
 @media (min-width: 1001px) {
   .layout.full-terminal { grid-template-columns: minmax(0, 1fr); }
   .full-terminal aside, .full-terminal main, .full-terminal .resizer { display: none; }
-  .full-terminal .terminal textarea.editor { min-height: 45vh; }
 }
 @media (max-width: 1000px) { .resizer, .terminal .full-button { display: none; } }
 /* Computer screens: keep the top bar compact, and let the page fill what is left below it. */
@@ -296,3 +295,46 @@ details.card summary { cursor: pointer; font-weight: 600; }
   .topbar .track-picker.in-list { display: none; }
   .topbar .track-picker { order: 1; min-height: 40px; margin: 0; }
 }
+
+/* Code editor: dark in both themes, with line numbers. */
+.code-box { margin-bottom: 10px; border: 1px solid #333a52; border-radius: 10px; overflow: hidden; background: #1e1e1e; font-size: 14px; }
+.code-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 14px; background: #252526; border-bottom: 1px solid #333a52; color: #9da5b4; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.code-box .code-bar button { margin: 0; padding: 2px 10px; background: #333a52; border-color: #454d6b; color: #e6e9f5; font-size: 12px; }
+.code-body { display: flex; align-items: stretch; }
+.code-box .gutter, .code-box textarea.code-input { margin: 0; padding-top: 10px; padding-bottom: 10px; font: inherit; font-family: ui-monospace, Menlo, monospace; line-height: 1.6; tab-size: 4; }
+.code-box .gutter { flex: none; min-width: 46px; padding-left: 8px; padding-right: 10px; text-align: right; white-space: pre; color: #6e7681; border-right: 1px solid #333a52; user-select: none; }
+.code-box textarea.code-input { display: block; flex: 1; min-width: 0; padding-left: 12px; padding-right: 12px; border: 0; border-radius: 0; resize: none; overflow: auto hidden; white-space: pre; background: transparent; color: #d4d4d4; caret-color: #fff; }
+.code-box:focus-within { border-color: #5b7cfa; }
+.code-box textarea.code-input:focus { outline: 0; }
+.full-terminal .code-body { min-height: 45vh; }
+@media (max-width: 760px) { .code-box { font-size: 16px; } }
+
+/* Output and the buttons around the terminal */
+pre.screen, .terminal pre.output { background: #0c0f1a; color: #7ee787; border: 1px solid #2b3147; border-radius: 10px; padding: 12px 14px; }
+.terminal pre.output { margin-top: 0; }
+.output-title { display: block; margin: 10px 0 4px; color: #9da5b4; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.terminal header { padding-bottom: 8px; border-bottom: 1px solid #2b3147; }
+.terminal header button { margin: 0; border-radius: 8px; font-size: 13px; }
+.terminal header button.run { background: #238636; border-color: #2ea043; color: #fff; font-weight: 700; }
+
+/* SQL results */
+.results { margin-bottom: 12px; }
+.results figure { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); color: var(--text); }
+.results .scroll { max-height: 340px; overflow: auto; }
+.results table { display: table; width: 100%; border-collapse: collapse; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+.results th, .results td { padding: 6px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.results th + th, .results td + td { border-left: 1px solid var(--line); }
+.results th { position: sticky; top: 0; background: var(--picked); font-weight: 700; }
+.results tbody tr:nth-child(even) { background: var(--soft); }
+.results .number { text-align: right; }
+.results td em { color: var(--muted); }
+.results figcaption { padding: 4px 12px; color: var(--muted); font-size: 12px; }
+.sql-error { margin: 0 0 10px; padding: 10px 14px; background: var(--red); color: var(--text); border-left: 4px solid #d64545; border-radius: 8px; }
+.terminal .results figure { background: #0c0f1a; color: #e6e9f5; border-color: #2b3147; }
+.terminal .results th { background: #232a45; color: #ffd43b; }
+.terminal .results th, .terminal .results td { border-color: #2b3147; }
+.terminal .results tbody tr:nth-child(even) { background: #141929; }
+.terminal .results td em, .terminal .results figcaption { color: #7a829e; }
+.terminal .results .sql-error { min-height: 0; background: #2a1416; color: #ff9b9b; }
+.code-box pre.gutter { min-height: 0; border-radius: 0; background: transparent; }
+.terminal header button { padding: 4px 9px; }

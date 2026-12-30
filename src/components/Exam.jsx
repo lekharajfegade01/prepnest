@@ -120,7 +120,7 @@ function Paper({ track, exam, update }) {
           <p className="task">{n + 1}. {task.task}</p>
           {task.inputs[0] && <p>Example input:</p>}
           {task.inputs[0] && <pre className="code">{task.inputs[0]}</pre>}
-          <CodeEditor label={`Coding answer ${n + 1}`} value={codeOf(task)} onRun={() => tryRun(task)}
+          <CodeEditor language={track} label={`Coding answer ${n + 1}`} value={codeOf(task)} onRun={() => tryRun(task)}
             onChange={(value) => update({ code: { ...code, [task.id]: value } })} />
           <button onClick={() => tryRun(task)}>▶ Run with the example</button>
           {outputs[task.id] && <pre className="message">{outputs[task.id]}</pre>}

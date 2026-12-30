@@ -34,7 +34,7 @@ export default function Project({ track, project, code = project.starter, onCode
       <pre className="code">{project.task}</pre>
       <p>Example input used by Run:</p>
       <pre className="code">{project.inputs[0]}</pre>
-      <CodeEditor label="Project code" value={code} onChange={onCode} onRun={run} />
+      <CodeEditor language={track} label="Project code" value={code} onChange={onCode} onRun={run} />
       <button onClick={run}>▶ Run with the example</button>
       <button className="primary" onClick={check} disabled={busy}>Check my project</button>
       {message && <pre className="message">{message}</pre>}
